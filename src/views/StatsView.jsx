@@ -1,13 +1,17 @@
 import { useState, useEffect, useMemo } from 'react'
 import { loadGames } from '../storage'
 import { computePlayerStats } from '../engine/scoring'
+import { computeRecords } from '../engine/records'
+import BraggingRights from '../components/BraggingRights'
 
-function KPICard({ label, value, sublabel }) {
+function KPICard({ label, stats, field, format }) {
+  const best = Math.max(...stats.map(s => s[field]))
+  const names = stats.filter(s => s[field] === best).map(s => s.name)
   return (
     <div className="bg-felt-500 rounded-xl p-3 border border-felt-400/40 flex-1 min-w-0">
-      <p className="text-felt-100 text-[10px] sm:text-xs uppercase tracking-wider mb-1">{label}</p>
-      <p className="font-display font-bold text-white text-lg sm:text-xl truncate">{value}</p>
-      {sublabel && <p className="text-felt-200 text-[10px] sm:text-xs mt-0.5 truncate">{sublabel}</p>}
+      <p className="text-felt-100 text-[11px] uppercase tracking-wide mb-1">{label}</p>
+      <p className="font-display font-bold text-white text-lg sm:text-xl">{format(best)}</p>
+      <p className="text-felt-100 text-xs mt-0.5 break-words">{names.join(' · ')}</p>
     </div>
   )
 }
@@ -25,7 +29,7 @@ function StatsTable({ stats }) {
   if (stats.length === 0) {
     return (
       <div className="text-center py-8">
-        <p className="text-felt-500 text-sm">No completed games in this category yet.</p>
+          <p className="text-felt-200 text-sm">No completed games in this category yet.</p>
       </div>
     )
   }
@@ -48,7 +52,7 @@ function StatsTable({ stats }) {
                     col.key === 'winRate' && parseInt(s[col.key]) > 50 ? 'text-felt-600' :
                     col.key === 'bidAccuracy' && parseInt(s[col.key]) > 60 ? 'text-gold-600' :
                     'text-gray-800'
-                  }`}>{s[col.key]}</p>
+                  }`}>{s[col.key]}{col.key === 'winRate' || col.key === 'bidAccuracy' ? '%' : ''}</p>
                 </div>
               ))}
             </div>
@@ -58,7 +62,7 @@ function StatsTable({ stats }) {
 
       {/* Table for larger screens */}
       <div className="hidden sm:block overflow-x-auto">
-        <div className="card-surface overflow-hidden">
+        <div className="card-surface overflow-x-auto">
           <table className="w-full">
             <thead>
               <tr className="bg-felt-600 text-white">
@@ -105,42 +109,15 @@ export default function StatsView({ navigate }) {
     loadGames().then(setGames)
   }, [])
 
-  // ALL hooks must be called before any early returns
-  const allStats = useMemo(() => {
-    if (!games) return null
-    return computePlayerStats(games)
-  }, [games])
+  const completed = useMemo(() => games?.filter(game => game.status === 'complete'), [games])
+  const { currentStats, boards } = useMemo(() => {
+    const selected = (completed || []).filter(game =>
+      activeTab === 'all' || activeTab === `${game.players.length}p`
+    )
+    return { currentStats: computePlayerStats(selected), boards: computeRecords(selected) }
+  }, [completed, activeTab])
 
-  const threePlayerStats = useMemo(() => {
-    if (!games) return null
-    return computePlayerStats(games.filter(g => g.players.length === 3))
-  }, [games])
-
-  const fourPlayerStats = useMemo(() => {
-    if (!games) return null
-    return computePlayerStats(games.filter(g => g.players.length === 4))
-  }, [games])
-
-  const currentStats = useMemo(() => {
-    if (activeTab === '3p') return threePlayerStats
-    if (activeTab === '4p') return fourPlayerStats
-    return allStats
-  }, [activeTab, allStats, threePlayerStats, fourPlayerStats])
-
-  const kpis = useMemo(() => {
-    if (!currentStats || currentStats.length === 0) return null
-
-    const mostWins = [...currentStats].sort((a, b) => b.wins - a.wins)[0]
-    const highestAcc = [...currentStats].filter(s => s.gamesPlayed >= 1).sort((a, b) => parseInt(b.bestGameAccuracy) - parseInt(a.bestGameAccuracy))[0]
-      || [...currentStats].sort((a, b) => parseInt(b.bestGameAccuracy) - parseInt(a.bestGameAccuracy))[0]
-    const highestScore = [...currentStats].sort((a, b) => b.bestGameScore - a.bestGameScore)[0]
-    const mostBidCorrectly = [...currentStats].sort((a, b) => b.bestGameBids - a.bestGameBids)[0]
-
-    return { mostWins, highestAcc, highestScore, mostBidCorrectly }
-  }, [currentStats])
-
-  // Early returns AFTER all hooks
-  if (!allStats) {
+  if (!completed) {
     return (
       <div className="text-center py-16 text-felt-400">
         <div className="animate-pulse text-3xl mb-3">♠ ♥ ♦ ♣</div>
@@ -149,12 +126,12 @@ export default function StatsView({ navigate }) {
     )
   }
 
-  if (allStats.length === 0) {
+  if (completed.length === 0) {
     return (
       <div className="text-center py-16">
         <p className="text-5xl mb-4 opacity-30">♛</p>
         <p className="font-display text-lg font-medium text-felt-300">No stats yet</p>
-        <p className="text-sm mt-1 text-felt-500">Complete a game to see player statistics.</p>
+        <p className="text-sm mt-1 text-felt-200">Complete a game to see player statistics.</p>
         <button
           onClick={() => navigate('home')}
           className="mt-6 text-gold-500 text-sm font-medium hover:text-gold-400 transition-colors"
@@ -180,11 +157,12 @@ export default function StatsView({ navigate }) {
         {tabs.map(tab => (
           <button
             key={tab.id}
+            aria-pressed={activeTab === tab.id}
             onClick={() => setActiveTab(tab.id)}
-            className={`flex-1 py-2 px-3 rounded-md text-sm font-semibold transition-all ${
+            className={`flex-1 py-2 px-1 sm:px-3 rounded-md text-sm font-semibold transition-all ${
               activeTab === tab.id
                 ? 'bg-felt-500 text-white shadow-md'
-                : 'text-felt-400 hover:text-felt-200'
+                : 'text-felt-200 hover:text-white'
             }`}
           >
             {tab.label}
@@ -192,38 +170,28 @@ export default function StatsView({ navigate }) {
         ))}
       </div>
 
-      {/* KPI Cards */}
-      {kpis && (
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3">
-          <KPICard
-            label="Most Wins"
-            value={`${kpis.mostWins.wins} win${kpis.mostWins.wins !== 1 ? 's' : ''}`}
-            sublabel={kpis.mostWins.name}
-          />
-          <KPICard
-            label="Best Game Acc %"
-            value={`${kpis.highestAcc.bestGameAccuracy}%`}
-            sublabel={kpis.highestAcc.name}
-          />
-          <KPICard
-            label="Highest Score"
-            value={`${kpis.highestScore.bestGameScore} pts`}
-            sublabel={kpis.highestScore.name}
-          />
-          <KPICard
-            label="Most Bids Made"
-            value={`${kpis.mostBidCorrectly.bestGameBids} bids`}
-            sublabel={kpis.mostBidCorrectly.name}
-          />
-        </div>
+      {currentStats.length > 0 && (
+        <>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3">
+            <KPICard label="Most Wins" stats={currentStats} field="wins"
+              format={n => n === 1 ? '1 win' : `${n} wins`} />
+            <KPICard label="Best Game Acc." stats={currentStats} field="bestGameAcc"
+              format={n => `${n.toFixed(0)}%`} />
+            <KPICard label="Highest Score" stats={currentStats} field="bestGameScore"
+              format={n => `${n} pts`} />
+            <KPICard label="Most Bids Made" stats={currentStats} field="bestGameBids"
+              format={n => n === 1 ? '1 bid' : `${n} bids`} />
+          </div>
+          <BraggingRights key={activeTab} boards={boards} />
+          <h2 className="text-xl font-bold font-display text-gold-400">By Player</h2>
+        </>
       )}
 
-      {/* Stats Table */}
       <StatsTable stats={currentStats} />
 
-      <div className="text-xs text-felt-500 space-y-1 felt-surface p-3 border border-felt-700/30">
-        <p><span className="text-felt-300 font-medium">Bid Acc %</span> — rounds where tricks won matched the bid</p>
-        <p><span className="text-felt-300 font-medium">Avg Score</span> — average final score per completed game</p>
+      <div className="text-xs text-felt-200 space-y-1 felt-surface p-3 border border-felt-700/30">
+        <p><span className="text-felt-100 font-medium">Bid Acc %</span> — rounds where tricks won matched the bid</p>
+        <p><span className="text-felt-100 font-medium">Avg Score</span> — average final score per completed game</p>
       </div>
     </div>
   )
