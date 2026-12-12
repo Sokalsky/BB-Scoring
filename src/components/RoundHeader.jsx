@@ -8,11 +8,14 @@ const suits = {
   'No Trump': 'M50 2L62 34 97 36 71 58 80 94 50 73 20 94 29 58 3 36 38 34Z',
 }
 
+function isRedSuit(suit) {
+  return suit === 'Hearts' || suit === 'Diamonds'
+}
+
 export function Suit({ suit, size = 14 }) {
-  const red = suit === 'Hearts' || suit === 'Diamonds'
   return (
     <svg width={size} height={size} viewBox="0 0 100 100" aria-hidden="true">
-      <path fill={red ? '#be4237' : '#123e35'} d={suits[suit]} />
+      <path fill={isRedSuit(suit) ? '#be4237' : '#123e35'} d={suits[suit]} />
     </svg>
   )
 }
@@ -62,7 +65,14 @@ export default function RoundHeader({ index, total, suit, cards, dealer, totalBi
           <TrumpCards suit={suit} />
           <div>
             <p>Round {index + 1} of {total}</p>
-            <h1>{suit}{suit !== 'No Trump' && <small>Trump</small>}</h1>
+            <h1>
+              {suit === 'No Trump' ? suit : (
+                <>
+                  <span className={isRedSuit(suit) ? 'round-suit red-suit' : 'round-suit'}>{suit}</span>
+                  <small>Trump</small>
+                </>
+              )}
+            </h1>
           </div>
         </div>
         <div className="round-metric round-dealer"><small>Dealer</small><b>{dealer}</b></div>
