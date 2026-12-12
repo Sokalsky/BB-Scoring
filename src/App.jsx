@@ -3,7 +3,7 @@ import HomeView from './views/HomeView'
 import SetupView from './views/SetupView'
 import GameView from './views/GameView'
 import StatsView from './views/StatsView'
-const SUIT_DECORATIONS = ['♠', '♥', '♦', '♣']
+import './scorekeeper.css'
 
 export default function App() {
   const [view, setView] = useState('home')
@@ -12,50 +12,32 @@ export default function App() {
   const navigate = (v, gameId = null) => {
     setView(v)
     if (gameId !== null) setCurrentGameId(gameId)
+    window.scrollTo(0, 0)
   }
 
+  const home = view === 'home'
   return (
-    <div className="min-h-screen pattern-bg">
-      {/* Header */}
-      <header className="border-b border-felt-700/60 bg-felt-900/80 backdrop-blur-sm sticky top-0 z-50">
-        <div className="max-w-2xl mx-auto px-4 py-3 flex items-center justify-between">
-          <button
-            onClick={() => navigate('home')}
-            className="flex items-center gap-2 group"
-          >
-            <span className="text-2xl">🃏</span>
-            <span className="font-display text-xl font-bold text-gold-500 group-hover:text-gold-400 transition-colors tracking-wide">
-              Bugger Bridge
-            </span>
+    <div className={home ? 'clubhouse' : 'min-h-screen pattern-bg'}>
+      <header className="club-header">
+        <div className={home ? 'club-width' : 'max-w-2xl mx-auto px-4'}>
+          <button className="club-brand" onClick={() => navigate('home')}>
+            <img src="/bb-spade.svg" alt="" width="29" height="29" />
+            Bugger Bridge
           </button>
-
-          <div className="flex items-center gap-4">
-            <button
-              onClick={() => navigate('stats')}
-              className={`text-sm font-medium transition-colors ${
-                view === 'stats'
-                  ? 'text-gold-400'
-                  : 'text-felt-300 hover:text-gold-500'
-              }`}
-            >
-              Statistics
-            </button>
-          </div>
+          <button className="club-stats" onClick={() => navigate('stats')}>
+            <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true">
+              <path d="M3 15v-5m6 5V2m6 13V6" />
+            </svg>
+            Statistics
+          </button>
         </div>
       </header>
-
-      {/* Decorative suit strip */}
-      <div className="h-1 bg-gradient-to-r from-felt-900 via-gold-600 to-felt-900 opacity-60" />
-
-      <main className="max-w-2xl mx-auto px-4 py-6 pb-20">
-        {view === 'home' && <HomeView navigate={navigate} />}
+      <main className={home ? 'club-width club-layout' : 'max-w-2xl mx-auto px-4 py-6 pb-20'}>
+        {home && <HomeView navigate={navigate} />}
         {view === 'setup' && <SetupView navigate={navigate} />}
         {view === 'game' && <GameView gameId={currentGameId} navigate={navigate} />}
         {view === 'stats' && <StatsView navigate={navigate} />}
       </main>
-
-      {/* Footer decoration */}
-      <div className="fixed bottom-0 left-0 right-0 h-8 bg-gradient-to-t from-felt-950 to-transparent pointer-events-none" />
     </div>
   )
 }

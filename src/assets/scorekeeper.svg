@@ -1,0 +1,112 @@
+<svg viewBox="0 0 320 196" role="img" aria-label="BB and the suspension bridge carved into a gold spade" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<linearGradient id="goldBB" x1=".15" y1="0" x2=".75" y2="1">
+<stop stop-color="#ffe8a8"/>
+<stop offset=".48" stop-color="#ffda85"/>
+<stop offset="1" stop-color="#dfa34b"/>
+</linearGradient>
+<clipPath id="bridgeclip">
+<path d="M160 5C145 32 66 60 66 110C66 158 125 175 152 139Q149 173 126 184Q160 179 194 184Q171 173 168 139C195 175 254 158 254 110C254 60 175 32 160 5Z"/>
+</clipPath>
+</defs>
+<g transform="translate(160 102) scale(1.14 1.04) translate(-160 -102)">
+<g stroke="#fbd581" stroke-width="1.1" stroke-linecap="round">
+<path d="M160 12v-6" transform="rotate(25 160 102)" opacity="0.42"/>
+<path d="M160 12v-13" transform="rotate(30 160 102)" opacity="0.8"/>
+<path d="M160 12v-6" transform="rotate(35 160 102)" opacity="0.42"/>
+<path d="M160 12v-6" transform="rotate(40 160 102)" opacity="0.42"/>
+<path d="M160 12v-13" transform="rotate(45 160 102)" opacity="0.8"/>
+<path d="M160 12v-6" transform="rotate(50 160 102)" opacity="0.42"/>
+<path d="M160 12v-6" transform="rotate(55 160 102)" opacity="0.42"/>
+<path d="M160 12v-13" transform="rotate(60 160 102)" opacity="0.8"/>
+<path d="M160 12v-6" transform="rotate(65 160 102)" opacity="0.42"/>
+<path d="M160 12v-6" transform="rotate(70 160 102)" opacity="0.42"/>
+<path d="M160 12v-13" transform="rotate(75 160 102)" opacity="0.8"/>
+<path d="M160 12v-6" transform="rotate(80 160 102)" opacity="0.42"/>
+<path d="M160 12v-6" transform="rotate(85 160 102)" opacity="0.42"/>
+<path d="M160 12v-6" transform="rotate(95 160 102)" opacity="0.42"/>
+<path d="M160 12v-6" transform="rotate(100 160 102)" opacity="0.42"/>
+<path d="M160 12v-13" transform="rotate(105 160 102)" opacity="0.8"/>
+<path d="M160 12v-6" transform="rotate(110 160 102)" opacity="0.42"/>
+<path d="M160 12v-6" transform="rotate(115 160 102)" opacity="0.42"/>
+<path d="M160 12v-13" transform="rotate(120 160 102)" opacity="0.8"/>
+<path d="M160 12v-6" transform="rotate(125 160 102)" opacity="0.42"/>
+<path d="M160 12v-6" transform="rotate(130 160 102)" opacity="0.42"/>
+<path d="M160 12v-13" transform="rotate(135 160 102)" opacity="0.8"/>
+<path d="M160 12v-6" transform="rotate(140 160 102)" opacity="0.42"/>
+<path d="M160 12v-6" transform="rotate(145 160 102)" opacity="0.42"/>
+<path d="M160 12v-13" transform="rotate(150 160 102)" opacity="0.8"/>
+<path d="M160 12v-13" transform="rotate(210 160 102)" opacity="0.8"/>
+<path d="M160 12v-6" transform="rotate(215 160 102)" opacity="0.42"/>
+<path d="M160 12v-6" transform="rotate(220 160 102)" opacity="0.42"/>
+<path d="M160 12v-13" transform="rotate(225 160 102)" opacity="0.8"/>
+<path d="M160 12v-6" transform="rotate(230 160 102)" opacity="0.42"/>
+<path d="M160 12v-6" transform="rotate(235 160 102)" opacity="0.42"/>
+<path d="M160 12v-13" transform="rotate(240 160 102)" opacity="0.8"/>
+<path d="M160 12v-6" transform="rotate(245 160 102)" opacity="0.42"/>
+<path d="M160 12v-6" transform="rotate(250 160 102)" opacity="0.42"/>
+<path d="M160 12v-13" transform="rotate(255 160 102)" opacity="0.8"/>
+<path d="M160 12v-6" transform="rotate(260 160 102)" opacity="0.42"/>
+<path d="M160 12v-6" transform="rotate(265 160 102)" opacity="0.42"/>
+<path d="M160 12v-6" transform="rotate(275 160 102)" opacity="0.42"/>
+<path d="M160 12v-6" transform="rotate(280 160 102)" opacity="0.42"/>
+<path d="M160 12v-13" transform="rotate(285 160 102)" opacity="0.8"/>
+<path d="M160 12v-6" transform="rotate(290 160 102)" opacity="0.42"/>
+<path d="M160 12v-6" transform="rotate(295 160 102)" opacity="0.42"/>
+<path d="M160 12v-13" transform="rotate(300 160 102)" opacity="0.8"/>
+<path d="M160 12v-6" transform="rotate(305 160 102)" opacity="0.42"/>
+<path d="M160 12v-6" transform="rotate(310 160 102)" opacity="0.42"/>
+<path d="M160 12v-13" transform="rotate(315 160 102)" opacity="0.8"/>
+<path d="M160 12v-6" transform="rotate(320 160 102)" opacity="0.42"/>
+<path d="M160 12v-6" transform="rotate(325 160 102)" opacity="0.42"/>
+<path d="M160 12v-13" transform="rotate(330 160 102)" opacity="0.8"/>
+<path d="M160 12v-6" transform="rotate(335 160 102)" opacity="0.42"/>
+</g>
+<path transform="translate(51 95) scale(0.82)" fill="#ffdb86" d="M0 -13Q1 -1 10 0Q1 1 0 13Q-1 1 -10 0Q-1 -1 0 -13"/>
+<path transform="translate(269 95) scale(0.82)" fill="#ffdb86" d="M0 -13Q1 -1 10 0Q1 1 0 13Q-1 1 -10 0Q-1 -1 0 -13"/>
+<path transform="translate(89 40) scale(0.53)" fill="#ffdb86" d="M0 -13Q1 -1 10 0Q1 1 0 13Q-1 1 -10 0Q-1 -1 0 -13"/>
+<path transform="translate(231 40) scale(0.53)" fill="#ffdb86" d="M0 -13Q1 -1 10 0Q1 1 0 13Q-1 1 -10 0Q-1 -1 0 -13"/>
+<path transform="translate(113 161) scale(0.45)" fill="#ffdb86" d="M0 -13Q1 -1 10 0Q1 1 0 13Q-1 1 -10 0Q-1 -1 0 -13"/>
+<path transform="translate(207 161) scale(0.45)" fill="#ffdb86" d="M0 -13Q1 -1 10 0Q1 1 0 13Q-1 1 -10 0Q-1 -1 0 -13"/>
+</g>
+<path d="M160 5C145 32 66 60 66 110C66 158 125 175 152 139Q149 173 126 184Q160 179 194 184Q171 173 168 139C195 175 254 158 254 110C254 60 175 32 160 5Z" fill="url(#goldBB)"/>
+<g clip-path="url(#bridgeclip)">
+<g transform="translate(154.5 29.5) scale(0.11)">
+<path fill="#07362e" d="M50 2Q68 31 89 50Q68 69 50 98Q32 69 11 50Q32 31 50 2Z"/>
+</g>
+<g transform="translate(125 47) scale(0.432 0.458)" fill-rule="evenodd">
+<path fill="#07362e" d="M0 0H39C61 0 71 8 71 22C71 34 60 42 47 44C67 46 78 54 78 69C78 86 64 96 39 96H0V93C10 92 12 90 12 81V15C12 6 10 4 0 3ZM30 42H36C48 42 52 34 52 22C52 9 46 4 36 4H30ZM30 46V81C30 89 32 92 41 92C51 92 58 83 58 69C58 54 52 46 39 46Z"/>
+<path transform="translate(84 0)" fill="#07362e" d="M0 0H39C61 0 71 8 71 22C71 34 60 42 47 44C67 46 78 54 78 69C78 86 64 96 39 96H0V93C10 92 12 90 12 81V15C12 6 10 4 0 3ZM30 42H36C48 42 52 34 52 22C52 9 46 4 36 4H30ZM30 46V81C30 89 32 92 41 92C51 92 58 83 58 69C58 54 52 46 39 46Z"/>
+</g>
+<g transform="translate(160 82)" fill="#07362e">
+<g stroke="#07362e" fill="none">
+<path stroke-width="3.3" d="M-97 34.58 Q-70.54 33.5426 -48 0 Q0 53.96 48 0 Q70.54 33.5426 97 34.58"/>
+<path stroke-width="1.518" d="M-40 8.24 V38"/>
+<path stroke-width="1.518" d="M-32 14.99 V38"/>
+<path stroke-width="1.518" d="M-24 20.23 V38"/>
+<path stroke-width="1.518" d="M-16 23.98 V38"/>
+<path stroke-width="1.518" d="M-8 26.23 V38"/>
+<path stroke-width="1.518" d="M0 26.98 V38"/>
+<path stroke-width="1.518" d="M8 26.23 V38"/>
+<path stroke-width="1.518" d="M16 23.98 V38"/>
+<path stroke-width="1.518" d="M24 20.23 V38"/>
+<path stroke-width="1.518" d="M32 14.99 V38"/>
+<path stroke-width="1.518" d="M40 8.24 V38"/>
+<path stroke-width="1.518" d="M60.25 15.13 V38"/>
+<path stroke-width="1.518" d="M72.5 25.93 V38"/>
+<path stroke-width="1.518" d="M84.75 32.42 V38"/>
+<g transform="scale(-1 1)">
+<path stroke-width="1.518" d="M60.25 15.13 V38"/>
+<path stroke-width="1.518" d="M72.5 25.93 V38"/>
+<path stroke-width="1.518" d="M84.75 32.42 V38"/>
+</g>
+</g>
+<path d="M44.502 -2.31h6.996V43h-6.996ZM42.852 -3.135h10.296v3.3h-10.296ZM45.756 -5.94h4.488v3.3h-4.488Z"/>
+<g transform="scale(-1 1)">
+<path d="M44.502 -2.31h6.996V43h-6.996ZM42.852 -3.135h10.296v3.3h-10.296ZM45.756 -5.94h4.488v3.3h-4.488Z"/>
+</g>
+<path d="M-97 38Q0 34.7 97 38v6.6Q59.27 41.3 52.62 48.56h-9.24Q0 36.02 -43.38 48.56h-9.24Q-59.27 41.3 -97 44.6Z"/>
+</g>
+<path fill="#07362e" d="M80 132q16-4 34-1t40 0q19-4 37-1t48 0q-22 8-48 4t-39 1q-19 4-40 0t-32-3Zm15 8q12-3 22-1t22 0q-12 6-23 4t-21-3Zm88-1q12-2 23 0t19-1q-12 7-23 5t-19-4Z"/>
+</g>
+</svg>
