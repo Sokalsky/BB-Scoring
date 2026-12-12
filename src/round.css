@@ -1,0 +1,260 @@
+.round-page {
+  --paper: #fffaf0;
+  --ink: #103c33;
+  --line: #113c3328;
+  --muted: #50675f;
+  --gold: #ffd47e;
+  padding: 34px 0 48px;
+  font-variant-numeric: tabular-nums;
+}
+.round-page svg { flex: none; display: inline-block; vertical-align: middle; }
+.round-page button:disabled { cursor: default; }
+.round-page button { touch-action: manipulation; }
+.round-page h2 { font-size: 26px; }
+
+.round-banner {
+  background: linear-gradient(115deg, #145e4e, #0c453b 65%, #0b3e36);
+  border: 1px solid #d6c8804d;
+  border-radius: 21px;
+  padding: 19px 14px 23px;
+  box-shadow: 0 12px 32px #061b191a;
+}
+.round-meta {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 19% 13.5% 15%;
+  align-items: center;
+}
+.round-title, .round-row, .round-name, .round-top, .round-entry, .round-steps,
+.round-submit, .round-legend, .round-legend span, .round-points {
+  display: flex;
+  align-items: center;
+}
+.round-title { gap: 10px; }
+.round-page .trump-art { width: clamp(104px, 14vw, 162px); }
+.round-title p, .round-metric small {
+  text-transform: uppercase;
+  letter-spacing: .09em;
+  font-weight: 800;
+  font-size: 11px;
+}
+.round-title p, .round-metric:last-child b { color: var(--gold); }
+.round-title h1 { font-size: clamp(30px, 3.45vw, 40px); margin-top: 5px; }
+.round-title small {
+  display: inline-block;
+  margin-left: 11px;
+  padding: 5px 8px;
+  border: 1px solid #ffda7d60;
+  border-radius: 6px;
+  vertical-align: middle;
+  color: var(--gold);
+  font: 700 12px/1 Inter, sans-serif;
+  letter-spacing: 0;
+}
+.round-metric {
+  border-left: 1px solid #f5dfa035;
+  text-align: center;
+  padding: 5px;
+  color: #bfd7ce;
+  overflow-wrap: anywhere;
+}
+.round-metric small { display: block; }
+.round-metric b {
+  display: block;
+  font: 700 clamp(23px, 2.5vw, 31px)/1.2 'Playfair Display', Georgia, serif;
+  color: var(--paper);
+  letter-spacing: -.035em;
+  margin-top: 4px;
+}
+.round-track { display: flex; gap: 4px; margin: 19px 16px 0; }
+.round-track i { flex: 1; border-radius: 4px; height: 5px; background: #ffffff26; }
+.round-track .done { background: #efb34e; }
+.round-track .current { background: #fff1b8; box-shadow: 0 0 6px #ffd46880; }
+
+.round-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.23fr);
+  gap: 24px;
+  margin-top: 24px;
+  align-items: start;
+}
+.round-panel {
+  color: var(--ink);
+  background: var(--paper);
+  border-radius: 20px;
+  box-shadow: 0 12px 32px #04181126;
+}
+.round-form { padding: 26px; }
+.round-top, .round-row { justify-content: space-between; gap: 8px; }
+.round-steps { color: var(--muted); font-size: 12px; gap: 6px; font-weight: 600; }
+.round-steps [aria-current] {
+  color: #084e41;
+  background: #e1ecdf;
+  border-radius: 8px;
+  padding: 5px 10px;
+  font-weight: 700;
+}
+.round-hint, .round-sub, .round-error { font-size: 13px; color: var(--muted); }
+.round-hint { margin: 8px 0 17px; overflow-wrap: anywhere; }
+.round-row { min-height: 80px; padding: 8px 0; border-top: 1px solid var(--line); }
+.round-name { font-weight: 700; gap: 7px; flex-wrap: wrap; overflow-wrap: anywhere; font-size: 17px; }
+.round-name small { color: #77470d; background: #f8e7bb; font-size: 11px; padding: 2px 7px; border-radius: 6px; }
+.round-crown { color: #af710d; }
+.round-sub { margin-top: 2px; }
+.round-rule, .round-error { color: #a13918; font-weight: 600; }
+.round-entry { gap: 6px; flex: none; }
+.round-entry button, .round-entry input {
+  width: 45px;
+  height: 45px;
+  border-radius: 11px;
+  font-size: 21px;
+  font-weight: 700;
+  text-align: center;
+}
+.round-entry button { background: #e2ece0; color: #165546; }
+.round-entry button:last-child { background: #125949; color: white; }
+.round-entry button:disabled { opacity: .5; }
+.round-entry input { width: 60px; background: #fffefa; border: 1px solid #d4dacf; }
+.round-entry input:focus { outline: 2px solid #28806a; }
+.round-entry input[aria-invalid=true] { border-color: #a13918; color: #a13918; }
+.round-submit {
+  margin: 14px 0 3px;
+  width: 100%;
+  min-height: 52px;
+  border-radius: 11px;
+  background: linear-gradient(#ffde8c, #efbd5a);
+  box-shadow: 0 3px #ae7624, 0 6px 10px #af76231a;
+  font-weight: 750;
+  justify-content: center;
+  gap: 12px;
+}
+.round-submit:disabled { background: #e9e9dd; color: #64716d; box-shadow: 0 3px #c1c8bd; }
+.round-submit:hover:enabled, .round-entry button:hover:enabled { filter: brightness(1.07); }
+.round-back, .round-undo { min-height: 44px; font-size: 13px; font-weight: 650; margin-top: 12px; padding: 0 5px; }
+.round-back { width: 100%; }
+.round-undo { display: flex; align-items: center; gap: 7px; }
+.round-back:hover, .round-undo:hover { text-decoration: underline; }
+.round-points { font-weight: 700; gap: 12px; white-space: nowrap; }
+.round-points span { padding: 4px 8px; }
+.round-page .made-bid { background: #dfedde; color: #095642; font-weight: 700; border-radius: 6px; }
+
+.round-sheet { overflow: hidden; }
+.round-sheet .round-top { padding: 26px 24px 21px; font-size: 12px; }
+.round-scroll { overflow: auto; max-height: min(60vh, 445px); }
+.round-scroll:focus-visible { outline: 2px solid #28806a; outline-offset: -2px; }
+.round-sheet table {
+  width: 100%;
+  min-width: calc(66px + var(--players) * 118px);
+  table-layout: fixed;
+  border-collapse: separate;
+  border-spacing: 0;
+  text-align: center;
+  font-size: 14px;
+}
+.round-sheet thead { position: sticky; top: 0; z-index: 2; }
+.round-sheet thead th {
+  background: #f1efdf;
+  font-size: 11px;
+  color: var(--muted);
+  padding: 9px 0;
+  font-weight: 500;
+}
+.round-sheet thead tr:first-child th { border-top: 1px solid var(--line); }
+.round-sheet thead th[colspan] {
+  padding: 17px 3px 5px;
+  font-size: 15px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+  color: var(--ink);
+  border-left: 1px solid var(--line);
+}
+.round-sheet thead strong { font-size: 1.1em; margin-left: 5px; }
+.round-sheet thead .leading { background: #e1ecdc; color: #125844; }
+.round-sheet .cards-label, .round-sheet tbody th {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  width: 66px;
+  white-space: nowrap;
+}
+.round-sheet tbody th { background: var(--paper); font-weight: 600; }
+.round-sheet tbody :is(td, th) { border-top: 1px solid var(--line); height: 51px; }
+.round-sheet tbody td { color: var(--muted); }
+.round-sheet tbody strong { color: var(--ink); }
+.round-sheet tbody td:nth-child(3n+2),
+.round-sheet thead tr:nth-child(2) th:nth-child(3n+1) { border-left: 1px solid var(--line); }
+.round-sheet .made-bid { padding: 5px 9px; }
+.round-legend { border-top: 1px solid var(--line); padding: 17px 23px; gap: 20px; font-size: 12px; color: var(--muted); }
+.round-legend span { gap: 7px; }
+.round-legend i { width: 12px; height: 12px; background: #dfedde; border: 1px solid #a7c6a9; border-radius: 3px; }
+
+@media (max-width: 930px) {
+  .round-columns { grid-template-columns: minmax(0, 1fr); gap: 18px; margin-top: 18px; }
+  .round-page { padding-top: 20px; }
+  .round-title small { font-size: 10px; padding: 3px 5px; margin-left: 6px; }
+  .round-title h1 { font-size: 28px; }
+  .round-metric b { font-size: 22px; }
+  .round-metric small { font-size: 10px; }
+}
+@media (max-width: 630px) {
+  .round-page { width: calc(100% - 28px); padding: 13px 0 20px; }
+  .round-page h2 { font-size: 22px; }
+  .round-banner, .round-panel { border-radius: 16px; }
+  .round-banner { padding: 17px 12px 14px; }
+  .round-meta { grid-template-columns: minmax(0, 1fr) 54px 65px; }
+  .round-title { gap: 6px; margin-left: -7px; }
+  .round-page .trump-art { width: 73px; }
+  .round-title p { font-size: 10px; }
+  .round-title h1 { font-size: 24px; margin-top: 2px; }
+  .round-metric { padding: 3px 1px; }
+  .round-metric b { font-size: 20px; }
+  .round-metric small { font-size: 9px; letter-spacing: .015em; }
+  .round-dealer {
+    grid-area: 2 / 1 / 3 / 4;
+    border-left: 0;
+    border-top: 1px solid #f5dfa035;
+    margin-top: 16px;
+    padding: 10px 0 0;
+    line-height: 1.1;
+  }
+  .round-dealer small, .round-dealer b { display: inline; font: 600 13px Inter, sans-serif; text-transform: none; }
+  .round-dealer b { margin-left: 6px; font-weight: 750; }
+  .round-track { margin: 11px 3px 0; gap: 3px; }
+  .round-track i { height: 4px; }
+  .round-columns { gap: 14px; margin-top: 13px; }
+  .round-form { padding: 19px 16px; }
+  .round-steps { gap: 4px; font-size: 11px; }
+  .round-steps [aria-current] { padding: 4px 7px; }
+  .round-hint, .round-sub { font-size: 12px; }
+  .round-hint { margin-bottom: 12px; }
+  .round-name { font-size: 16px; }
+  .round-name small { font-size: 10px; }
+  .round-row { min-height: 69px; padding: 5px 0; }
+  .round-rule { display: block; }
+  .round-rule span { display: none; }
+  .round-entry { gap: 5px; }
+  .round-entry button, .round-entry input { width: 42px; height: 42px; border-radius: 10px; }
+  .round-entry input { width: 46px; font-size: 19px; }
+  .round-submit { min-height: 47px; font-size: 15px; margin-top: 10px; }
+  .round-sheet .round-top { padding: 17px 16px; font-size: 11px; }
+  .round-sheet table { min-width: calc(45px + var(--players) * 98px); font-size: 12px; }
+  .round-sheet .cards-label { width: 45px; }
+  .round-sheet thead th { font-size: 10px; padding: 6px 0; }
+  .round-sheet thead th[colspan] { font-size: 12px; padding: 13px 2px 4px; }
+  .round-sheet thead strong { margin-left: 2px; }
+  .round-sheet th svg { width: 11px; }
+  .round-sheet tbody :is(td, th) { height: 39px; }
+  .round-sheet .made-bid { padding: 4px 6px; }
+  .round-legend { padding: 12px 14px; gap: 14px; font-size: 11px; }
+  .round-undo { margin-top: 6px; }
+}
+@media (max-width: 440px), (min-width: 631px) and (max-width: 820px) {
+  .round-title small { display: none; }
+}
+@media (max-width: 380px) {
+  .round-page { width: calc(100% - 20px); }
+  .round-page .trump-art { width: 50px; }
+  .round-title h1 { font-size: 21px; }
+  .round-title p { font-size: 9px; }
+  .round-form { padding: 16px 12px; }
+  .round-page h2 { font-size: 20px; }
+}

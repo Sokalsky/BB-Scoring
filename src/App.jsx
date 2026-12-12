@@ -4,6 +4,7 @@ import SetupView from './views/SetupView'
 import GameView from './views/GameView'
 import StatsView from './views/StatsView'
 import './scorekeeper.css'
+import './round.css'
 
 export default function App() {
   const [view, setView] = useState('home')
@@ -16,10 +17,12 @@ export default function App() {
   }
 
   const home = view === 'home'
+  const atTable = view === 'game'
+  const layout = home ? 'club-width club-layout' : atTable ? 'club-width round-page' : 'max-w-2xl mx-auto px-4 py-6 pb-20'
   return (
-    <div className={home ? 'clubhouse' : 'min-h-screen pattern-bg'}>
+    <div className={home || atTable ? 'clubhouse' : 'min-h-screen pattern-bg'}>
       <header className="club-header">
-        <div className={home ? 'club-width' : 'max-w-2xl mx-auto px-4'}>
+        <div className={home || atTable ? 'club-width' : 'max-w-2xl mx-auto px-4'}>
           <button className="club-brand" onClick={() => navigate('home')}>
             <img src="/bb-spade.svg" alt="" width="29" height="29" />
             Bugger Bridge
@@ -32,7 +35,7 @@ export default function App() {
           </button>
         </div>
       </header>
-      <main className={home ? 'club-width club-layout' : 'max-w-2xl mx-auto px-4 py-6 pb-20'}>
+      <main className={layout}>
         {home && <HomeView navigate={navigate} />}
         {view === 'setup' && <SetupView navigate={navigate} />}
         {view === 'game' && <GameView gameId={currentGameId} navigate={navigate} />}

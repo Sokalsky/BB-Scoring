@@ -8,73 +8,86 @@ import {
   calculateRoundScore,
   getCumulativeScores,
   getWinners,
-  SUIT_DISPLAY,
 } from '../engine/scoring'
-import Scoreboard from '../components/Scoreboard'
+import LiveScoresheet from '../components/LiveScoresheet'
+import RoundHeader, { Crown } from '../components/RoundHeader'
 
-const SUIT_COLORS = {
-  Spades: 'text-gray-900',
-  Hearts: 'text-red-500',
-  Diamonds: 'text-red-500',
-  Clubs: 'text-gray-900',
-  'No Trump': 'text-gold-500',
-}
-
-const SUIT_ICONS = {
-  Spades: '♠',
-  Hearts: '♥',
-  Diamonds: '♦',
-  Clubs: '♣',
-  'No Trump': '★',
-}
-
-function NumberInput({ value, onChange, min = 0, max = 99, forbidden = null, suffix = null }) {
-  const parsed = value === '' ? null : parseInt(value)
-  const isForbidden = forbidden !== null && parsed === forbidden
+function NumberInput({ label, value, onChange, max, forbidden }) {
+  const number = Number(value)
+  const invalid = value === '' || number === forbidden || number > max
+  const step = delta => {
+    const next = number + delta
+    return next === forbidden ? next + delta : next
+  }
 
   return (
-    <div className="flex items-center gap-1.5">
-      <button
-        onClick={() => onChange(parsed === null ? 0 : Math.max(min, parsed - 1))}
-        className="w-9 h-9 rounded-lg border-2 border-gray-200 text-lg font-bold text-gray-500
-                   hover:bg-felt-50 hover:border-felt-400 flex items-center justify-center
-                   select-none transition-all active:scale-95"
-      >
-        −
-      </button>
-      <div className={`relative flex items-center justify-center rounded-lg border-2 py-1.5 transition-all ${
-        suffix != null ? 'w-20' : 'w-14'
-      } ${
-        isForbidden
-          ? 'border-card-red bg-red-50'
-          : 'border-gray-200 focus-within:border-felt-500 focus-within:ring-2 focus-within:ring-felt-500/30'
-      }`}>
-        <input
-          type="number"
-          min={min}
-          max={max}
-          value={value}
-          onChange={e => {
-            const v = parseInt(e.target.value)
-            if (!isNaN(v) && v >= min && v <= max) onChange(v)
-          }}
-          className={`bg-transparent text-center text-lg font-bold focus:outline-none ${
-            suffix != null ? 'w-8 text-right' : 'w-full'
-          } ${isForbidden ? 'text-card-red' : 'text-gray-800'}`}
-        />
-        {suffix != null && <span className="text-gray-400 font-bold text-base ml-0.5">/{suffix}</span>}
-      </div>
-      <button
-        onClick={() => onChange(parsed === null ? 0 : Math.min(max, parsed + 1))}
-        className="w-9 h-9 rounded-lg border-2 border-gray-200 text-lg font-bold text-gray-500
-                   hover:bg-felt-50 hover:border-felt-400 flex items-center justify-center
-                   select-none transition-all active:scale-95"
-      >
-        +
-      </button>
+    <div className="round-entry">
+      <button aria-label={`Decrease ${label}`} disabled={step(-1) < 0}
+        onClick={() => onChange(step(-1))}>−</button>
+      <input aria-label={label} inputMode="numeric" value={value} aria-invalid={invalid}
+        onFocus={e => e.target.select()}
+        onChange={e => {
+          const raw = e.target.value
+          if (/^\d{0,2}$/.test(raw)) onChange(raw === '' ? '' : Number(raw))
+        }}
+        onKeyDown={e => {
+          if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return
+          e.preventDefault()
+          const next = step(e.key === 'ArrowUp' ? 1 : -1)
+          if (next >= 0 && next <= max) onChange(next)
+        }}
+      />
+      <button aria-label={`Increase ${label}`} disabled={step(1) > max}
+        onClick={() => onChange(step(1))}>+</button>
     </div>
   )
 }
+
+function Submit({ children, onClick, disabled }) {
+  return (
+    <button className="round-submit" onClick={onClick} disabled={disabled}>
+      {children}
+      <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor"
+        strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.9" aria-hidden="true">
+        <path d="M3 10h14m-6-6 6 6-6 6" />
+      </svg>
+    </button>
+  )
+}
+
+function Results({ result, players, nextDealer, advance, saving }) {
+  const { roundRecord, scores, winners, isGameOver } = result
+  const high = Math.max(...scores.map(score => score.cumulative))
+  return (
+    <>
+      <h2>{isGameOver ? 'Game over!' : `Round ${roundRecord.roundIndex + 1} results`}</h2>
+      <p className="round-hint">
+        {isGameOver
+          ? winners.length === 1 ? `${winners[0].name} wins!` : `Tie: ${winners.map(w => w.name).join(' & ')} win!`
+          : `Next dealer is ${nextDealer}.`}
+      </p>
+      {scores.map(score => (
+        <div className="round-row" key={score.playerId}>
+          <div className="min-w-0">
+            <div className="round-name">
+              {players.find(p => p.id === score.playerId)?.name}
+              {score.cumulative === high && <Crown />}
+            </div>
+            <p className="round-sub">Bid {score.bid} · Won {score.tricks}</p>
+          </div>
+          <div className="round-points">
+            <span className={score.bid === score.tricks ? 'made-bid' : ''}>+{score.roundScore}</span>
+            {score.cumulative} pts
+          </div>
+        </div>
+      ))}
+      <Submit onClick={advance} disabled={saving}>
+        {isGameOver ? 'View Home' : `Start Round ${roundRecord.roundIndex + 2}`}
+      </Submit>
+    </>
+  )
+}
+
 
 export default function GameView({ gameId, navigate }) {
   const [game, setGame] = useState(null)
@@ -82,6 +95,7 @@ export default function GameView({ gameId, navigate }) {
   const [tricksInputs, setTricksInputs] = useState({})
   const [error, setError] = useState('')
   const [roundResult, setRoundResult] = useState(null)
+  const [saving, setSaving] = useState(false)
 
   // Refs to avoid stale-closure issues in the polling interval.
   // Without these, the poll compares against a captured `game` value
@@ -90,6 +104,10 @@ export default function GameView({ gameId, navigate }) {
   // overwrite user inputs.
   const gameRef = useRef(null)
   const roundResultRef = useRef(null)
+
+  useEffect(() => {
+    window.scrollTo(0, 0)
+  }, [game?.currentRoundIndex, game?.phase, roundResult])
 
   // Load game initially
   useEffect(() => {
@@ -118,16 +136,18 @@ export default function GameView({ gameId, navigate }) {
   // Uses refs instead of closure values to avoid stale-closure bugs
   // where local saves (undo, submitTricks) are mistaken for external changes.
   useEffect(() => {
+    if (saving) return
     const interval = setInterval(async () => {
       try {
         const current = gameRef.current
         if (!current) return
 
-        // Never overwrite state while the round-result overlay is up —
+        // Never overwrite state while the round result is visible —
         // that's always a local transition, not an external one.
         if (roundResultRef.current) return
 
         const allGames = await loadGames()
+        if (current !== gameRef.current || roundResultRef.current) return
         const latest = allGames.find(g => g.id === gameId)
         if (!latest) return
 
@@ -154,7 +174,20 @@ export default function GameView({ gameId, navigate }) {
       } catch { /* ignore poll errors silently */ }
     }, 3000)
     return () => clearInterval(interval)
-  }, [gameId])
+  }, [gameId, saving])
+
+  // Show the next screen and its inputs together. Hold off on polling and
+  // further writes until this save finishes, even on a slow connection.
+  const persist = async updatedGame => {
+    setGame(updatedGame)
+    setError('')
+    setSaving(true)
+    try {
+      await saveGame(updatedGame)
+    } finally {
+      setSaving(false)
+    }
+  }
 
   if (!game) {
     return (
@@ -210,10 +243,8 @@ export default function GameView({ gameId, navigate }) {
     }
 
     const updatedGame = { ...game, phase: 'tricks', currentRoundBids: bids }
-    setGame(updatedGame)
-    await saveGame(updatedGame)
     setTricksInputs(Object.fromEntries(players.map(p => [p.id, '0'])))
-    setError('')
+    await persist(updatedGame)
   }
 
   // --- TRICKS ---
@@ -280,10 +311,8 @@ export default function GameView({ gameId, navigate }) {
       completedAt: isGameOver ? new Date().toISOString() : null,
     }
 
-    setGame(updatedGame)
-    await saveGame(updatedGame)
     setRoundResult({ scores, roundRecord, isGameOver, winners: isGameOver ? getWinners(updatedGame) : null })
-    setError('')
+    await persist(updatedGame)
   }
 
   // --- UNDO LAST ROUND ---
@@ -304,15 +333,12 @@ export default function GameView({ gameId, navigate }) {
       completedAt: null,
     }
 
-    setGame(updatedGame)
-    await saveGame(updatedGame)
-
     // Pre-fill the tricks inputs with what was previously entered so they can fix the error
     const trickInit = {}
     lastRound.tricks.forEach(t => { trickInit[t.playerId] = String(t.tricks) })
     setTricksInputs(trickInit)
     setRoundResult(null)
-    setError('')
+    await persist(updatedGame)
   }
 
   // --- GO BACK TO BIDDING (from tricks phase) ---
@@ -320,293 +346,119 @@ export default function GameView({ gameId, navigate }) {
     if (!confirm('Go back to bidding? This will let you re-enter the bids for this round.')) return
 
     const updatedGame = { ...game, phase: 'bidding' }
-    setGame(updatedGame)
-    await saveGame(updatedGame)
-
     // Pre-fill bid inputs with the current bids so the user can fix them
     const bidInit = {}
     game.currentRoundBids.forEach(b => { bidInit[b.playerId] = String(b.bid) })
     setBidInputs(bidInit)
-    setError('')
+    await persist(updatedGame)
   }
 
-  // --- ROUND RESULT OVERLAY ---
   const advanceFromResult = () => {
     setRoundResult(null)
-    if (roundResult?.isGameOver) {
-      navigate('home')
-    } else {
-      setBidInputs(Object.fromEntries(players.map(p => [p.id, '0'])))
-    }
+    setBidInputs(Object.fromEntries(players.map(p => [p.id, '0'])))
   }
 
-  const forbiddenDealerBid = getDealerForbidden()
-
-  // ===================== RENDER =====================
-
-  if (roundResult) {
-    const { scores, roundRecord, isGameOver, winners } = roundResult
-    return (
-      <div className="space-y-6">
-        {isGameOver ? (
-          <div className="felt-surface p-6 text-center border border-gold-600/40">
-            <p className="text-4xl mb-2">♛</p>
-            <h2 className="font-display text-2xl font-bold text-gold-400">Game Over!</h2>
-            <p className="text-felt-200 mt-2 font-medium text-lg">
-              {winners.length === 1 ? `${winners[0].name} wins!` : `Tie: ${winners.map(w => w.name).join(' & ')} win!`}
-            </p>
-          </div>
-        ) : (
-          <h2 className="font-display text-xl font-bold text-gold-500">
-            Round {roundRecord.roundIndex + 1} Results
-          </h2>
-        )}
-
-        <div className="card-surface overflow-hidden">
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="bg-felt-600 text-white">
-                <th className="text-left px-4 py-3 font-semibold">Player</th>
-                <th className="text-right px-3 py-3 font-semibold">Bid</th>
-                <th className="text-right px-3 py-3 font-semibold">Won</th>
-                <th className="text-right px-3 py-3 font-semibold">+Pts</th>
-                <th className="text-right px-4 py-3 font-semibold">Total</th>
-              </tr>
-            </thead>
-            <tbody>
-              {scores.map((s, i) => {
-                const player = players.find(p => p.id === s.playerId)
-                const madeBid = s.bid === s.tricks
-                return (
-                  <tr key={s.playerId} className={`border-b border-gray-100 ${madeBid ? 'bg-green-50' : i % 2 ? 'bg-gray-50/50' : ''}`}>
-                    <td className="px-4 py-3 font-medium text-gray-800">
-                      {player?.name}
-                      {madeBid && <span className="ml-1.5 text-green-600 text-xs font-bold">✓</span>}
-                    </td>
-                    <td className="px-3 py-3 text-right text-gray-600">{s.bid}</td>
-                    <td className="px-3 py-3 text-right text-gray-600">{s.tricks}</td>
-                    <td className={`px-3 py-3 text-right font-bold ${madeBid ? 'text-green-600' : 'text-gray-700'}`}>
-                      +{s.roundScore}
-                    </td>
-                    <td className="px-4 py-3 text-right font-bold text-felt-700">{s.cumulative}</td>
-                  </tr>
-                )
-              })}
-            </tbody>
-          </table>
-        </div>
-
-        <button onClick={advanceFromResult} className="btn-gold w-full py-4 text-lg">
-          {roundResult.isGameOver ? 'View Home' : `Start Round ${roundRecord.roundIndex + 2}`}
-        </button>
-
-        <button
-          onClick={undoLastRound}
-          className="w-full text-felt-400 text-sm hover:text-gold-500 transition-colors py-2"
-        >
-          ← Go back and fix this round
-        </button>
-      </div>
-    )
-  }
+  // A saved round advances the game immediately. Keep its own dealer, suit
+  // and card count on screen until the results have been dismissed.
+  const finalRound = game.status === 'complete' ? completedRounds.at(-1) : null
+  const result = roundResult || (finalRound && {
+    roundRecord: finalRound,
+    scores: finalRound.scores.map(s => ({ ...s, cumulative: cumulativeScores[s.playerId] })),
+    isGameOver: true,
+    winners: getWinners(game),
+  })
+  const shown = result?.roundRecord
+  const bidding = !result && phase === 'bidding'
+  const inputs = bidding ? bidInputs : tricksInputs
+  const forbidden = bidding ? getDealerForbidden() : null
+  const invalidDealer = forbidden !== null && parseInt(bidInputs[dealer.id]) === forbidden
+  const invalidCount = players.some(p => !/^\d+$/.test(inputs[p.id] ?? '') || Number(inputs[p.id]) > cardsInRound)
+  const totalBid = players.reduce((sum, p) => sum + Number(bidInputs[p.id] || 0), 0)
+  const high = Math.max(...Object.values(cumulativeScores))
+  const message = error || (invalidCount
+    ? `Enter whole numbers from 0 to ${cardsInRound}.`
+    : invalidDealer ? `${dealer.name} cannot bid ${forbidden}. Change a bid to continue.`
+    : !bidding && tricksTotal > cardsInRound ? `Only ${cardsInRound} tricks are available.` : '')
 
   return (
-    <div className="space-y-5">
-      {/* Round header */}
-      <div className="bg-felt-500 rounded-xl p-4 border border-felt-400/40">
-        <div className="flex items-center justify-between">
-          <div>
-            <p className="text-felt-100 text-xs font-medium uppercase tracking-wider">
-              Round {currentRoundIndex + 1} of {totalRounds}
-            </p>
-            <p className={`text-2xl font-bold mt-1 font-display ${SUIT_COLORS[trump]}`}>
-              <span className="mr-1">{SUIT_ICONS[trump]}</span>
-              {trump}
-            </p>
-          </div>
-          <div className="flex items-center gap-6">
-            <div className="text-center">
-              <p className="text-felt-100 text-xs uppercase tracking-wider">Total Bid</p>
-              <p className="text-3xl font-bold text-white font-display">
-                {phase === 'bidding'
-                  ? players.reduce((sum, p) => { const v = parseInt(bidInputs[p.id]); return sum + (isNaN(v) ? 0 : v) }, 0)
-                  : (game.currentRoundBids || []).reduce((sum, b) => sum + b.bid, 0)
-                }
-              </p>
-            </div>
-            <div className="text-center">
-              <p className="text-felt-100 text-xs uppercase tracking-wider">Cards</p>
-              <p className="text-3xl font-bold text-white font-display">{cardsInRound}</p>
-            </div>
-          </div>
-        </div>
-        <div className="mt-3 pt-3 border-t border-felt-400/40 flex items-center justify-between">
-          <p className="text-felt-100 text-sm">
-            Dealer: <span className="text-white font-semibold">{dealer.name}</span>
-          </p>
-          {/* Progress bar */}
-          <div className="flex items-center gap-2">
-            <div className="w-24 h-1.5 bg-felt-300/40 rounded-full overflow-hidden">
-              <div
-                className="h-full bg-gold-500 rounded-full transition-all duration-500"
-                style={{ width: `${((currentRoundIndex) / totalRounds) * 100}%` }}
-              />
-            </div>
-            <span className="text-felt-100 text-xs">{Math.round((currentRoundIndex / totalRounds) * 100)}%</span>
-          </div>
+    <>
+      <RoundHeader
+        index={shown?.roundIndex ?? currentRoundIndex}
+        total={totalRounds}
+        played={completedRounds.length}
+        suit={shown?.trumpSuit ?? trump}
+        cards={shown?.cardsInRound ?? cardsInRound}
+        dealer={players[shown?.dealerIndex ?? dealerIndex].name}
+        bidding={bidding}
+        count={shown?.cardsInRound ?? (bidding ? totalBid : tricksTotal)}
+      />
+      <div className="round-columns">
+        <section className="round-panel round-form">
+          {result ? (
+            <Results result={result} players={players} nextDealer={dealer.name} saving={saving}
+              advance={result.isGameOver ? () => navigate('home') : advanceFromResult} />
+          ) : (
+            <>
+              <div className="round-top">
+                <h2>{bidding ? 'Enter bids' : 'Tricks won'}</h2>
+                <div className="round-steps">
+                  <span aria-current={bidding ? 'step' : undefined}>1 &nbsp; Bids</span> →
+                  <span aria-current={!bidding ? 'step' : undefined}>2 &nbsp; Tricks</span>
+                </div>
+              </div>
+              <p className="round-hint">{bidding
+                ? `${players[biddingOrder[0]].name} bids first. ${dealer.name} bids last.`
+                : `Enter all ${cardsInRound} tricks to score the round.`}</p>
+              {biddingOrder.map(i => {
+                const { id, name } = players[i]
+                const isDealer = i === dealerIndex
+                const bid = game.currentRoundBids.find(b => b.playerId === id)?.bid
+                return (
+                  <div className="round-row" key={id}>
+                    <div className="min-w-0">
+                      <div className="round-name">
+                        {name}
+                        {completedRounds.length > 0 && cumulativeScores[id] === high && <Crown />}
+                        {isDealer && <small>Dealer</small>}
+                      </div>
+                      <p className="round-sub">
+                        {cumulativeScores[id]} pts
+                        {!bidding && ` · Bid ${bid}`}
+                        {bidding && isDealer && forbidden !== null && (
+                          <span className="round-rule"><span> · </span>Cannot bid {forbidden}</span>
+                        )}
+                      </p>
+                    </div>
+                    <NumberInput label={`${name} ${bidding ? 'bid' : 'tricks'}`}
+                      value={inputs[id] ?? ''} max={cardsInRound} forbidden={isDealer ? forbidden : null}
+                      onChange={v => bidding ? handleBidChange(id, v) : handleTricksChange(id, v)} />
+                  </div>
+                )
+              })}
+              {message && <p role="alert" className="round-error">{message}</p>}
+              <Submit onClick={bidding ? submitBids : submitTricks}
+                disabled={saving || invalidCount || invalidDealer || (!bidding && tricksTotal !== cardsInRound)}>
+                {bidding ? 'Submit Bids' : 'Submit Round'}
+              </Submit>
+              {!bidding && <button className="round-back" disabled={saving} onClick={goBackToBidding}>← Edit bids</button>}
+            </>
+          )}
+        </section>
+
+        <div className="round-history">
+          <LiveScoresheet players={players} completedRounds={completedRounds}
+            totalRounds={totalRounds} totals={cumulativeScores} />
+          {completedRounds.length > 0 && (bidding || result) && (
+            <button className="round-undo" disabled={saving} onClick={undoLastRound}>
+              <svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor"
+                strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M3 3v6h6M3 9l3-3a6 6 0 1 1 4 11H6" />
+              </svg>
+              {result ? 'Go back and fix this round' : 'Undo last round'}
+            </button>
+          )}
         </div>
       </div>
-
-      {/* Phase panel */}
-      {phase === 'bidding' ? (
-        <div className="card-surface p-4">
-          <div className="flex items-center gap-2 mb-1">
-            <h2 className="text-base font-semibold text-gray-800">Enter Bids</h2>
-            <span className="text-xs bg-felt-100 text-felt-700 px-2 py-0.5 rounded-full font-medium">
-              Bidding
-            </span>
-          </div>
-          <p className="text-xs text-gray-500 mb-4">
-            Left of dealer bids first, {dealer.name} (dealer) bids last.
-          </p>
-
-          <div className="space-y-3">
-            {biddingOrder.map((playerIdx) => {
-              const player = players[playerIdx]
-              const isDealer = playerIdx === dealerIndex
-              const currentBidVal = parseInt(bidInputs[player.id])
-              const isForbidden = isDealer && forbiddenDealerBid !== null && currentBidVal === forbiddenDealerBid
-
-              return (
-                <div key={player.id} className="flex items-center justify-between gap-3 py-1">
-                  <div className="flex-1 min-w-0">
-                    <p className="font-medium text-gray-800 text-sm truncate">
-                      {player.name}
-                      <span className="text-gray-400 font-normal ml-1">({cumulativeScores[player.id] || 0})</span>
-                      {isDealer && (
-                        <span className="ml-1.5 text-xs bg-gold-100 text-gold-700 px-1.5 py-0.5 rounded-full font-semibold border border-gold-200">
-                          Dealer
-                        </span>
-                      )}
-                    </p>
-                    {isDealer && forbiddenDealerBid !== null && (
-                      <p className={`text-xs mt-0.5 ${isForbidden ? 'text-card-red font-semibold' : 'text-gray-400'}`}>
-                        Cannot bid {forbiddenDealerBid}
-                      </p>
-                    )}
-                  </div>
-                  <NumberInput
-                    value={bidInputs[player.id] ?? ''}
-                    onChange={val => handleBidChange(player.id, val)}
-                    min={0}
-                    max={cardsInRound}
-                    forbidden={isDealer ? forbiddenDealerBid : null}
-                  />
-                </div>
-              )
-            })}
-          </div>
-
-          {error && (
-            <p className="mt-3 text-card-red text-sm bg-red-50 border border-red-200 rounded-lg px-3 py-2 font-medium">
-              {error}
-            </p>
-          )}
-
-          <button onClick={submitBids} className="btn-primary w-full mt-4">
-            Submit Bids
-          </button>
-        </div>
-      ) : (
-        <div className="card-surface p-4">
-          <div className="flex items-center gap-2 mb-1">
-            <h2 className="text-base font-semibold text-gray-800">Enter Tricks Won</h2>
-            <span className="text-xs bg-gold-100 text-gold-700 px-2 py-0.5 rounded-full font-medium border border-gold-200">
-              Scoring
-            </span>
-          </div>
-          <div className="flex items-center justify-between mb-4">
-            <p className="text-xs text-gray-500">Must total exactly {cardsInRound} tricks</p>
-            <span
-              className={`text-sm font-bold px-2.5 py-1 rounded-full transition-colors ${
-                tricksTotal === cardsInRound
-                  ? 'bg-green-100 text-green-700 border border-green-200'
-                  : 'bg-gray-100 text-gray-600 border border-gray-200'
-              }`}
-            >
-              {tricksTotal} / {cardsInRound}
-            </span>
-          </div>
-
-          <div className="space-y-3">
-            {biddingOrder.map(playerIdx => {
-              const player = players[playerIdx]
-              const bid = game.currentRoundBids.find(b => b.playerId === player.id)?.bid ?? '?'
-              return (
-                <div key={player.id} className="flex items-center justify-between gap-3 py-1">
-                  <div className="flex-1 min-w-0">
-                    <p className="font-medium text-gray-800 text-sm truncate">
-                      {player.name}
-                      <span className="text-gray-400 font-normal ml-1">({cumulativeScores[player.id] || 0})</span>
-                    </p>
-                    <p className="text-xs text-gray-400">Bid: {bid}</p>
-                  </div>
-                  <NumberInput
-                    value={tricksInputs[player.id] ?? ''}
-                    onChange={val => handleTricksChange(player.id, val)}
-                    min={0}
-                    max={cardsInRound}
-                    suffix={bid}
-                  />
-                </div>
-              )
-            })}
-          </div>
-
-          {error && (
-            <p className="mt-3 text-card-red text-sm bg-red-50 border border-red-200 rounded-lg px-3 py-2 font-medium">
-              {error}
-            </p>
-          )}
-
-          <button
-            onClick={submitTricks}
-            disabled={tricksTotal !== cardsInRound}
-            className={`mt-4 w-full py-3 rounded-lg font-semibold transition-all ${
-              tricksTotal === cardsInRound
-                ? 'btn-primary'
-                : 'bg-gray-100 text-gray-400 cursor-not-allowed border border-gray-200'
-            }`}
-          >
-            Submit Round
-          </button>
-
-          <button
-            onClick={goBackToBidding}
-            className="w-full text-felt-400 text-xs hover:text-gold-500 transition-colors py-2"
-          >
-            ← Go back and fix bids
-          </button>
-        </div>
-      )}
-
-      {/* Running scoreboard */}
-      <Scoreboard
-        players={players}
-        completedRounds={completedRounds}
-        currentRoundIndex={currentRoundIndex}
-        totalRounds={totalRounds}
-      />
-
-      {/* Undo last round */}
-      {completedRounds.length > 0 && phase === 'bidding' && (
-        <button
-          onClick={undoLastRound}
-          className="w-full text-felt-400 text-xs hover:text-gold-500 transition-colors py-2"
-        >
-          ← Undo last round (fix scoring error)
-        </button>
-      )}
-    </div>
+    </>
   )
 }
