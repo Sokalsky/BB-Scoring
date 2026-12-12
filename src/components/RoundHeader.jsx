@@ -1,3 +1,5 @@
+import faceOff from '../assets/face-off.svg'
+
 const suits = {
   Spades: 'M50 3C42 19 9 33 9 57C9 80 36 87 47 68Q46 84 31 94H69Q54 84 53 68C64 87 91 80 91 57C91 33 58 19 50 3Z',
   Hearts: 'M50 95C42 80 5 58 5 33C5 6 34 0 50 23C66 0 95 6 95 33C95 58 58 80 50 95Z',
@@ -51,7 +53,8 @@ function TrumpCards({ suit }) {
   )
 }
 
-export default function RoundHeader({ index, total, suit, cards, dealer, bidding, count, played }) {
+export default function RoundHeader({ index, total, suit, cards, dealer, totalBid, played }) {
+  const overbid = totalBid > cards
   return (
     <section className="round-banner">
       <div className="round-meta">
@@ -63,10 +66,11 @@ export default function RoundHeader({ index, total, suit, cards, dealer, bidding
           </div>
         </div>
         <div className="round-metric round-dealer"><small>Dealer</small><b>{dealer}</b></div>
-        <div className="round-metric"><small>Cards</small><b>{cards}</b></div>
-        <div className="round-metric" aria-live="polite">
-          <small>{bidding ? 'Total bid' : 'Tricks'}</small>
-          <b>{bidding ? count : `${count} / ${cards}`}</b>
+        <div className={overbid ? 'round-balance is-overbid' : 'round-balance'} aria-live="polite" aria-atomic="true">
+          <span><b>{totalBid}</b> bid</span>
+          <span className="round-slash" aria-hidden="true">/</span>
+          <span><b>{cards}</b> {cards === 1 ? 'trick' : 'tricks'}</span>
+          {overbid && <img src={faceOff} alt="Table overbid" />}
         </div>
       </div>
       <div className="round-track" aria-hidden="true">

@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 190 70">
+  <defs>
+    <g id="glove">
+      <path d="M1 16l26 12L9 25zm3 20 20-5-9 6zm22-31 12 13-10-4z" fill="#ffcd52"/>
+      <g transform="rotate(-27 43 35)" stroke="#151829" stroke-width="2.7" stroke-linejoin="round">
+        <path d="M23 23Q25 11 38 10L57 10C76 11 76 51 62 54Q40 59 24 49Z" fill="var(--base)"/>
+        <path d="M32 43Q66 52 69 28Q74 54 52 54L36 53Z" fill="var(--shadow)" stroke="none"/>
+        <path d="M21 22q19-3 22 7 2 6-7 8L45 46Q39 54 24 47" fill="var(--thumb)"/>
+        <path d="M32 18Q35 14 51 15m6 1 3 1M27 26l5 1" stroke="#fff4dc" stroke-width="3" stroke-linecap="round" fill="none"/>
+        <rect x="9" y="20" width="17" height="32" rx="4" fill="var(--cuff)"/>
+        <rect x="14" y="24" width="7" height="24" rx="1.5" fill="#fff4dd" stroke="none"/>
+      </g>
+    </g>
+  </defs>
+  <use href="#glove" style="--base:#ff4045;--shadow:#b81933;--thumb:#ed2e3b;--cuff:#ba1733"/>
+  <use href="#glove" transform="translate(190 0) scale(-1 1)" style="--base:#2999fd;--shadow:#1e49ac;--thumb:#217eea;--cuff:#2254bd"/>
+  <path d="M94 3h16l-14 21-5-1zM95 50h9L79 69Z" fill="#ffd957"/>
+  <g transform="translate(69 21) skewX(-12) rotate(-7)" stroke="#161626" stroke-width="5" paint-order="stroke" stroke-linejoin="round" fill="#fff3bd">
+    <path d="M-2 0H8L12 23 19 0H29L15 35H5Z"/>
+    <path d="M53 3L49 11Q40 6 36 10C35 14 55 12 52 25Q50 39 24 33L26 24Q40 29 42 24C42 19 24 23 27 9Q30-5 53 3"/>
+  </g>
+</svg>

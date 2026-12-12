@@ -373,7 +373,9 @@ export default function GameView({ gameId, navigate }) {
   const forbidden = bidding ? getDealerForbidden() : null
   const invalidDealer = forbidden !== null && parseInt(bidInputs[dealer.id]) === forbidden
   const invalidCount = players.some(p => !/^\d+$/.test(inputs[p.id] ?? '') || Number(inputs[p.id]) > cardsInRound)
-  const totalBid = players.reduce((sum, p) => sum + Number(bidInputs[p.id] || 0), 0)
+  const totalBid = bidding
+    ? players.reduce((sum, p) => sum + Number(bidInputs[p.id] || 0), 0)
+    : (shown?.bids ?? game.currentRoundBids).reduce((sum, entry) => sum + entry.bid, 0)
   const high = Math.max(...Object.values(cumulativeScores))
   const message = error || (invalidCount
     ? `Enter whole numbers from 0 to ${cardsInRound}.`
@@ -389,8 +391,7 @@ export default function GameView({ gameId, navigate }) {
         suit={shown?.trumpSuit ?? trump}
         cards={shown?.cardsInRound ?? cardsInRound}
         dealer={players[shown?.dealerIndex ?? dealerIndex].name}
-        bidding={bidding}
-        count={shown?.cardsInRound ?? (bidding ? totalBid : tricksTotal)}
+        totalBid={totalBid}
       />
       <div className="round-columns">
         <section className="round-panel round-form">
@@ -402,13 +403,17 @@ export default function GameView({ gameId, navigate }) {
               <div className="round-top">
                 <h2>{bidding ? 'Enter bids' : 'Tricks won'}</h2>
                 <div className="round-steps">
-                  <span aria-current={bidding ? 'step' : undefined}>1 &nbsp; Bids</span> →
-                  <span aria-current={!bidding ? 'step' : undefined}>2 &nbsp; Tricks</span>
+                  <span aria-current={bidding ? 'step' : undefined}>Bids</span> →
+                  <span aria-current={!bidding ? 'step' : undefined}>Tricks</span>
                 </div>
               </div>
-              <p className="round-hint">{bidding
-                ? `${players[biddingOrder[0]].name} bids first. ${dealer.name} bids last.`
-                : `Enter all ${cardsInRound} tricks to score the round.`}</p>
+              {bidding ? (
+                <p className="round-hint">{players[biddingOrder[0]].name} bids first. {dealer.name} bids last.</p>
+              ) : (
+                <p className="round-hint round-tricks" aria-live="polite">
+                  Tricks recorded <strong>{tricksTotal} / {cardsInRound}</strong>
+                </p>
+              )}
               {biddingOrder.map(i => {
                 const { id, name } = players[i]
                 const isDealer = i === dealerIndex
