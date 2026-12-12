@@ -3,6 +3,8 @@ import { loadGames, deleteGame } from '../storage'
 import { getCumulativeScores, getWinners } from '../engine/scoring'
 import Scoreboard from '../components/Scoreboard'
 
+const onlineUrl = import.meta.env.VITE_BB_ONLINE_URL
+
 function formatDate(isoString) {
   return new Date(isoString).toLocaleDateString(undefined, {
     month: 'short', day: 'numeric', year: 'numeric',
@@ -58,13 +60,19 @@ export default function HomeView({ navigate }) {
 
   return (
     <div className="space-y-6">
-      {/* New Game button — always available */}
-      <button
-        onClick={() => navigate('setup')}
-        className="btn-gold w-full py-4 text-lg"
-      >
-        Deal a New Game
-      </button>
+      <div className="space-y-3">
+        <button
+          onClick={() => navigate('setup')}
+          className="btn-gold w-full py-4 text-lg"
+        >
+          Deal a New Game
+        </button>
+        {onlineUrl && (
+          <a href={onlineUrl} className="btn-primary block text-center w-full py-4 text-lg">
+            Play Online
+          </a>
+        )}
+      </div>
 
       {/* Active games list */}
       {activeGames.length > 0 && (
