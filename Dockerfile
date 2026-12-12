@@ -4,7 +4,7 @@ WORKDIR /app
 COPY package*.json ./
 RUN npm ci
 COPY . .
-ARG VITE_BB_ONLINE_URL=https://discerning-warmth-production-99c0.up.railway.app/
+ARG VITE_BB_ONLINE_URL=https://play.buggerbridge.com/
 RUN npm run build
 
 # Production — Express serves the API + static files
