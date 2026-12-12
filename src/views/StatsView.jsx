@@ -4,100 +4,73 @@ import { computePlayerStats } from '../engine/scoring'
 import { computeRecords } from '../engine/records'
 import BraggingRights from '../components/BraggingRights'
 
-function KPICard({ label, stats, field, format }) {
+const columns = [
+  { key: 'gamesPlayed', label: 'Games' },
+  { key: 'wins', label: 'Wins' },
+  { key: 'winRate', label: 'Win %', suffix: '%' },
+  { key: 'avgScore', label: 'Avg Score' },
+  { key: 'bestGameScore', label: 'Best Score' },
+  { key: 'bidAccuracy', label: 'Bid Acc %', suffix: '%' },
+]
+
+function Highlight({ label, stats, field, unit }) {
   const best = Math.max(...stats.map(s => s[field]))
   const names = stats.filter(s => s[field] === best).map(s => s.name)
   return (
-    <div className="bg-felt-500 rounded-xl p-3 border border-felt-400/40 flex-1 min-w-0">
-      <p className="text-felt-100 text-[11px] uppercase tracking-wide mb-1">{label}</p>
-      <p className="font-display font-bold text-white text-lg sm:text-xl">{format(best)}</p>
-      <p className="text-felt-100 text-xs mt-0.5 break-words">{names.join(' · ')}</p>
+    <div className="stats-highlight">
+      <p className="stats-label">{label}</p>
+      <p className="stats-value">
+        {unit ? <>{best} <small>{best === 1 ? unit : unit + 's'}</small></> : `${best.toFixed(0)}%`}
+      </p>
+      <p>{names.join(' · ')}</p>
     </div>
   )
 }
 
 function StatsTable({ stats }) {
-  const statCols = [
-    { key: 'gamesPlayed', label: 'Games', short: 'GP' },
-    { key: 'wins', label: 'Wins', short: 'W' },
-    { key: 'winRate', label: 'Win %', short: 'W%' },
-    { key: 'avgScore', label: 'Avg Score', short: 'Avg' },
-    { key: 'bestGameScore', label: 'Best Score', short: 'Best' },
-    { key: 'bidAccuracy', label: 'Bid Acc %', short: 'Bid%' },
-  ]
-
-  if (stats.length === 0) {
-    return (
-      <div className="text-center py-8">
-          <p className="text-felt-200 text-sm">No completed games in this category yet.</p>
-      </div>
-    )
-  }
-
   return (
-    <>
-      {/* Card grid for mobile */}
-      <div className="space-y-3 sm:hidden">
+    <section>
+      <h2 className="stats-heading">By Player</h2>
+      <div className="stats-players">
         {stats.map((s, i) => (
-          <div key={s.name} className="card-surface p-4">
-            <div className="flex items-center gap-2 mb-3">
-              {i === 0 && <span className="text-gold-500">♛</span>}
-              <p className="font-display font-bold text-gray-800">{s.name}</p>
-            </div>
-            <div className="grid grid-cols-3 gap-3">
-              {statCols.map(col => (
-                <div key={col.key} className="text-center">
-                  <p className="text-xs text-gray-400 mb-0.5">{col.label}</p>
-                  <p className={`text-base font-bold ${
-                    col.key === 'winRate' && parseInt(s[col.key]) > 50 ? 'text-felt-600' :
-                    col.key === 'bidAccuracy' && parseInt(s[col.key]) > 60 ? 'text-gold-600' :
-                    'text-gray-800'
-                  }`}>{s[col.key]}{col.key === 'winRate' || col.key === 'bidAccuracy' ? '%' : ''}</p>
+          <article key={s.name} className="stats-panel">
+            <h3>{i === 0 && <span className="stats-crown">♛ </span>}{s.name}</h3>
+            <dl>
+              {columns.map(col => (
+                <div key={col.key}>
+                  <dt>{col.label}</dt>
+                  <dd>{s[col.key]}{col.suffix}</dd>
                 </div>
               ))}
-            </div>
-          </div>
+            </dl>
+          </article>
         ))}
       </div>
-
-      {/* Table for larger screens */}
-      <div className="hidden sm:block overflow-x-auto">
-        <div className="card-surface overflow-x-auto">
-          <table className="w-full">
-            <thead>
-              <tr className="bg-felt-600 text-white">
-                <th className="text-left text-xs font-semibold px-4 py-3 uppercase tracking-wider">#</th>
-                <th className="text-left text-xs font-semibold px-4 py-3 uppercase tracking-wider">Player</th>
-                {statCols.map(col => (
-                  <th key={col.key} className="text-right text-xs font-semibold px-3 py-3 uppercase tracking-wider">
-                    {col.label}
-                  </th>
-                ))}
+      <div className="stats-panel stats-table">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">#</th>
+              <th scope="col">Player</th>
+              {columns.map(col => <th key={col.key} scope="col">{col.label}</th>)}
+            </tr>
+          </thead>
+          <tbody>
+            {stats.map((s, i) => (
+              <tr key={s.name}>
+                <td>{i === 0 ? <span className="stats-crown">♛</span> : i + 1}</td>
+                <th scope="row">{s.name}</th>
+                {columns.map(col => <td key={col.key}>{s[col.key]}{col.suffix}</td>)}
               </tr>
-            </thead>
-            <tbody>
-              {stats.map((s, i) => (
-                <tr key={s.name} className={`border-b border-gray-100 ${i % 2 === 0 ? '' : 'bg-gray-50/50'} hover:bg-felt-50/50 transition-colors`}>
-                  <td className="px-4 py-3 text-sm text-gray-400 font-medium">
-                    {i === 0 ? <span className="text-gold-500">♛</span> : i + 1}
-                  </td>
-                  <td className="px-4 py-3 font-display font-semibold text-gray-800">{s.name}</td>
-                  {statCols.map(col => (
-                    <td key={col.key} className={`px-3 py-3 text-right text-sm font-medium ${
-                      col.key === 'wins' && s[col.key] > 0 ? 'text-felt-600 font-bold' :
-                      col.key === 'bidAccuracy' && parseInt(s[col.key]) > 60 ? 'text-gold-600 font-bold' :
-                      'text-gray-700'
-                    }`}>
-                      {s[col.key]}{col.key === 'winRate' || col.key === 'bidAccuracy' ? '%' : ''}
-                    </td>
-                  ))}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+            ))}
+          </tbody>
+        </table>
       </div>
-    </>
+      <div className="stats-notes">
+        <p><strong>Bid Acc %</strong> — rounds where tricks won matched the bid</p>
+        <p><strong>Avg Score</strong> — average final score per completed game</p>
+      </div>
+    </section>
   )
 }
 
@@ -117,27 +90,14 @@ export default function StatsView({ navigate }) {
     return { currentStats: computePlayerStats(selected), boards: computeRecords(selected) }
   }, [completed, activeTab])
 
-  if (!completed) {
-    return (
-      <div className="text-center py-16 text-felt-400">
-        <div className="animate-pulse text-3xl mb-3">♠ ♥ ♦ ♣</div>
-        <p className="font-display">Loading stats...</p>
-      </div>
-    )
-  }
+  if (!completed) return <p className="stats-empty">Loading stats…</p>
 
-  if (completed.length === 0) {
+  if (!completed.length) {
     return (
-      <div className="text-center py-16">
-        <p className="text-5xl mb-4 opacity-30">♛</p>
-        <p className="font-display text-lg font-medium text-felt-300">No stats yet</p>
-        <p className="text-sm mt-1 text-felt-200">Complete a game to see player statistics.</p>
-        <button
-          onClick={() => navigate('home')}
-          className="mt-6 text-gold-500 text-sm font-medium hover:text-gold-400 transition-colors"
-        >
-          Back to Home
-        </button>
+      <div className="stats-empty">
+        <h1>No stats yet</h1>
+        <p>Complete a game to see player statistics.</p>
+        <button onClick={() => navigate('home')}>Back to Home</button>
       </div>
     )
   }
@@ -149,50 +109,29 @@ export default function StatsView({ navigate }) {
   ]
 
   return (
-    <div className="space-y-5">
-      <h1 className="font-display text-2xl font-bold text-gold-500">Player Statistics</h1>
-
-      {/* Tabs */}
-      <div className="flex gap-1 bg-felt-800 rounded-lg p-1 border border-felt-700/40">
+    <>
+      <h1>Player Statistics</h1>
+      <div className="stats-filters" role="group" aria-label="Table size">
         {tabs.map(tab => (
-          <button
-            key={tab.id}
-            aria-pressed={activeTab === tab.id}
-            onClick={() => setActiveTab(tab.id)}
-            className={`flex-1 py-2 px-1 sm:px-3 rounded-md text-sm font-semibold transition-all ${
-              activeTab === tab.id
-                ? 'bg-felt-500 text-white shadow-md'
-                : 'text-felt-200 hover:text-white'
-            }`}
-          >
+          <button key={tab.id} aria-pressed={activeTab === tab.id} onClick={() => setActiveTab(tab.id)}>
             {tab.label}
           </button>
         ))}
       </div>
-
-      {currentStats.length > 0 && (
+      {currentStats.length > 0 ? (
         <>
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3">
-            <KPICard label="Most Wins" stats={currentStats} field="wins"
-              format={n => n === 1 ? '1 win' : `${n} wins`} />
-            <KPICard label="Best Game Acc." stats={currentStats} field="bestGameAcc"
-              format={n => `${n.toFixed(0)}%`} />
-            <KPICard label="Highest Score" stats={currentStats} field="bestGameScore"
-              format={n => `${n} pts`} />
-            <KPICard label="Most Bids Made" stats={currentStats} field="bestGameBids"
-              format={n => n === 1 ? '1 bid' : `${n} bids`} />
+          <div className="stats-highlights">
+            <Highlight label="Most Wins" stats={currentStats} field="wins" unit="win" />
+            <Highlight label="Best Game Acc." stats={currentStats} field="bestGameAcc" />
+            <Highlight label="Highest Score" stats={currentStats} field="bestGameScore" unit="pt" />
+            <Highlight label="Most Bids Made" stats={currentStats} field="bestGameBids" unit="bid" />
           </div>
           <BraggingRights key={activeTab} boards={boards} />
-          <h2 className="text-xl font-bold font-display text-gold-400">By Player</h2>
+          <StatsTable stats={currentStats} />
         </>
+      ) : (
+        <p className="stats-empty">No completed games in this category yet.</p>
       )}
-
-      <StatsTable stats={currentStats} />
-
-      <div className="text-xs text-felt-200 space-y-1 felt-surface p-3 border border-felt-700/30">
-        <p><span className="text-felt-100 font-medium">Bid Acc %</span> — rounds where tricks won matched the bid</p>
-        <p><span className="text-felt-100 font-medium">Avg Score</span> — average final score per completed game</p>
-      </div>
-    </div>
+    </>
   )
 }

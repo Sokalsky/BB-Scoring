@@ -1,0 +1,144 @@
+.stats-width { width: min(92%, 768px); margin: auto; }
+.clubhouse .club-header > .stats-width { height: 68px; }
+.stats-page {
+  --gold: #ffd580;
+  --subtle: #c1dad1;
+  --rule: 1px solid #d9e9ca30;
+  padding: 25px 0 42px;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.stats-page h1 { font-size: 33px; }
+.stats-page h2 { font-size: 23px; }
+.stats-empty { padding: 54px 0; text-align: center; }
+.stats-empty p { color: var(--subtle); margin: 10px 0; }
+.stats-empty button { color: var(--gold); min-height: 44px; font-weight: 650; }
+.stats-filters {
+  display: flex;
+  gap: 4px;
+  padding: 5px 5px 7px;
+  border-radius: 12px;
+  background: #062f29b8;
+  border: var(--rule);
+  margin: 18px 0;
+}
+.stats-filters button { border-radius: 8px; font-weight: 650; flex: 1; min-height: 37px; color: #d7e7df; }
+.stats-filters button:hover { background: #ffffff12; }
+.stats-filters [aria-pressed=true] {
+  background: linear-gradient(#ffde91, #efbc5a);
+  color: #103c33;
+  box-shadow: 0 2px #996926;
+}
+.stats-highlights { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.stats-highlight {
+  background: linear-gradient(120deg, #145e4e, #0d493e);
+  border: 1px solid #f3cf7745;
+  border-radius: 13px;
+  padding: 13px 14px;
+  font-size: 13px;
+}
+.stats-label, .stats-table thead {
+  font-size: 11px;
+  letter-spacing: .045em;
+  text-transform: uppercase;
+  font-weight: 700;
+  color: var(--subtle);
+}
+.stats-value, .stats-title, .stats-table tbody th, .stats-players h3 {
+  font: 700 17px/1.2 'Playfair Display', Georgia, serif;
+  letter-spacing: -.02em;
+}
+.stats-value { color: var(--gold); margin: 4px 0 6px; font-size: 29px; }
+.stats-value small { font: 650 15px Inter, sans-serif; letter-spacing: -.01em; }
+.stats-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; margin: 24px 0 12px; }
+.stats-heading > span, .stats-notes, .stats-recap { color: var(--subtle); font-size: 12px; }
+.stats-panel {
+  background: #082f29ac;
+  border: var(--rule);
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 8px 22px #00140d1a;
+}
+.stats-record, .stats-result { display: flex; align-items: center; gap: 14px; }
+.stats-record { width: 100%; text-align: left; padding: 12px 19px; }
+.stats-record:hover, .stats-record[aria-expanded=true] { background: #ffffff0a; }
+.clubhouse .stats-record:focus-visible { outline-offset: -3px; }
+.stats-records > div + div, .stats-detail, .stats-result, .stats-table tbody tr { border-top: var(--rule); }
+.stats-title, .stats-owner { display: block; }
+.stats-owner { font-size: 13px; margin-top: 3px; color: var(--subtle); }
+.stats-amount { margin-left: auto; font-weight: 720; color: var(--gold); white-space: nowrap; font-size: 16px; }
+.stats-suit {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 33px;
+  height: 42px;
+  background: #fffaf0;
+  border: 1px solid #ecd9af;
+  border-radius: 6px;
+  color: #142e29;
+  font: 23px/1 Georgia, serif;
+}
+.stats-red { color: #bd4337; }
+.stats-chevron { width: 16px; flex: none; color: var(--subtle); }
+.stats-record[aria-expanded=true] .stats-chevron { transform: rotate(180deg); }
+.stats-detail { background: #051f1b66; padding: 14px 20px 6px; }
+.stats-detail > p { color: var(--subtle); padding-bottom: 10px; font-size: 13px; }
+.stats-result { padding: 8px 0; }
+.stats-result .stats-amount { font-size: 14px; }
+.stats-table table { width: 100%; text-align: right; }
+.stats-table thead { background: #edeedd; color: #214d42; }
+.stats-table th, .stats-table td { padding: 0 9px; height: 46px; white-space: nowrap; }
+.stats-table thead th { height: 40px; }
+.stats-table tbody th { font-size: 16px; }
+.stats-table tr > :nth-child(2) { text-align: left; white-space: normal; }
+.stats-table tr > :first-child { width: 47px; text-align: center; padding-left: 15px; }
+.stats-table tr > :last-child { padding-right: 20px; }
+.stats-table tbody tr:nth-child(even) { background: #ffffff06; }
+.stats-table tbody td:first-child { color: var(--subtle); }
+.stats-table td:nth-child(4), .stats-crown { color: var(--gold); font-weight: 750; }
+.stats-crown { font-size: 18px; }
+.stats-players { display: none; }
+.stats-notes { line-height: 1.75; margin-top: 15px; }
+.stats-notes strong { color: #fffaf0; }
+
+@media (max-width: 850px) {
+  .stats-label, .stats-table thead { font-size: 10px; letter-spacing: .015em; }
+  .stats-highlight { padding: 12px 9px; }
+  .stats-table th, .stats-table td { padding: 0 5px; }
+}
+@media (max-width: 720px) {
+  .stats-width { width: calc(100% - 30px); max-width: 540px; }
+  .clubhouse .club-header > .stats-width { height: 59px; }
+  .stats-page { padding: 19px 0 24px; }
+  .stats-page h1 { font-size: 27px; }
+  .stats-page h2 { font-size: 21px; }
+  .stats-filters { margin: 15px 0 14px; padding: 4px 4px 6px; }
+  .stats-filters button { font-size: 13px; min-height: 36px; }
+  .stats-highlights { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+  .stats-highlight { padding: 10px 14px; font-size: 12px; }
+  .stats-value { font-size: 25px; margin: 3px 0; }
+  .stats-value small { font-size: 14px; }
+  .stats-heading { margin: 20px 0 10px; }
+  .stats-heading > span { font-size: 11px; }
+  .stats-record { gap: 10px; padding: 12px 13px; }
+  .stats-title { font-size: 16px; }
+  .stats-owner { font-size: 12px; }
+  .stats-amount { font-size: 14px; }
+  .stats-suit { width: 30px; height: 39px; }
+  .stats-table { display: none; }
+  .stats-players { display: grid; gap: 12px; }
+  .stats-players h3 { background: #155446; padding: 11px 15px; border-bottom: var(--rule); }
+  .stats-players dl { display: grid; grid-template-columns: repeat(3, 1fr); text-align: center; gap: 12px 0; padding: 13px; }
+  .stats-players dt { font-size: 11px; color: var(--subtle); }
+  .stats-players dd { font-weight: 700; font-size: 16px; }
+  .stats-players dl div:nth-child(2) dd { color: var(--gold); }
+}
+@media (max-width: 365px) {
+  .stats-record { gap: 7px; padding: 11px 10px; }
+  .stats-title { font-size: 14px; }
+  .stats-amount { font-size: 13px; }
+  .stats-highlight { padding: 10px; }
+  .stats-filters button { font-size: 12px; }
+}

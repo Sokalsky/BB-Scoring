@@ -5,6 +5,7 @@ import GameView from './views/GameView'
 import StatsView from './views/StatsView'
 import './scorekeeper.css'
 import './round.css'
+import './stats.css'
 
 export default function App() {
   const [view, setView] = useState('home')
@@ -18,11 +19,13 @@ export default function App() {
 
   const home = view === 'home'
   const atTable = view === 'game'
-  const layout = home ? 'club-width club-layout' : atTable ? 'club-width round-page' : 'max-w-2xl mx-auto px-4 py-6 pb-20'
+  const stats = view === 'stats'
+  const width = stats ? 'stats-width' : home || atTable ? 'club-width' : 'max-w-2xl mx-auto px-4'
+  const layout = home ? 'club-layout' : atTable ? 'round-page' : stats ? 'stats-page' : 'py-6 pb-20'
   return (
-    <div className={home || atTable ? 'clubhouse' : 'min-h-screen pattern-bg'}>
+    <div className={home || atTable || stats ? 'clubhouse' : 'min-h-screen pattern-bg'}>
       <header className="club-header">
-        <div className={home || atTable ? 'club-width' : 'max-w-2xl mx-auto px-4'}>
+        <div className={width}>
           <button className="club-brand" onClick={() => navigate('home')}>
             <img src="/bb-spade.svg" alt="" width="29" height="29" />
             Bugger Bridge
@@ -35,11 +38,11 @@ export default function App() {
           </button>
         </div>
       </header>
-      <main className={layout}>
+      <main className={`${width} ${layout}`}>
         {home && <HomeView navigate={navigate} />}
         {view === 'setup' && <SetupView navigate={navigate} />}
         {view === 'game' && <GameView gameId={currentGameId} navigate={navigate} />}
-        {view === 'stats' && <StatsView navigate={navigate} />}
+        {stats && <StatsView navigate={navigate} />}
       </main>
     </div>
   )
