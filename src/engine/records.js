@@ -1,27 +1,33 @@
-// Like the stats table, combine returning players by their display name.
-export function computeRecords(games) {
-  const boards = {
-    streak: new Map(),
-    comeback: new Map(),
-    bigBid: new Map(),
-    closeWin: new Map(),
-  }
+// Keep two-player games in history, but out of every statistics view.
+export function statsGames(games, tab = 'all') {
+  return games.filter(game => game.status === 'complete' && game.completedRounds.length > 0
+    && game.players.length > 2 && (tab === 'all' || tab === `${game.players.length}p`))
+}
 
-  function record(key, name, value, date, details) {
-    const current = boards[key].get(name)
-    // A smaller winning margin is better. For equal records show the latest game.
-    if (current) {
-      if (key === 'closeWin' ? value > current.value : value < current.value) return
-      if (value === current.value && date <= current.date) return
+// Boards are already ranked, with the latest game first for equal results.
+export function personalBests(rows) {
+  const best = new Map()
+  for (const row of rows) {
+    // A first-place tie appears once in Top results and once for each winner here.
+    for (const player of row.winners ?? [row]) {
+      if (!best.has(player.name)) {
+        best.set(player.name, row.winners ? { ...row, ...player, winners: [player] } : row)
+      }
     }
-    boards[key].set(name, { name, value, date, ...details })
   }
+  return [...best.values()]
+}
+
+export function computeRecords(games) {
+  const boards = { streak: [], comeback: [], bigBid: [], closeWin: [], accuracy: [], score: [], made: [] }
+  const wins = new Map()
 
   for (const game of games) {
     if (game.status !== 'complete' || !game.completedRounds.length) continue
     const date = game.completedAt || game.createdAt || ''
+    const rounds = game.completedRounds.length
     const seats = game.players.map(({ id, name }) => ({
-      id, name, score: 0, streak: 0, deficit: 0, behindAt: 0,
+      id, name, score: 0, made: 0, streak: 0, longest: 0, biggest: 0, deficit: 0,
     }))
 
     for (const [index, round] of game.completedRounds.entries()) {
@@ -33,14 +39,19 @@ export function computeRecords(games) {
           seat.streak = 0
           continue
         }
+        seat.made++
         seat.streak++
-        record('streak', seat.name, seat.streak, date, { roundNumber })
-        if (entry.bid > 0) {
-          record('bigBid', seat.name, entry.bid, date, { roundNumber, suit: round.trumpSuit })
+        if (seat.streak > seat.longest) {
+          seat.longest = seat.streak
+          seat.endRound = roundNumber
+        }
+        if (entry.bid > seat.biggest) {
+          seat.biggest = entry.bid
+          seat.bidRound = roundNumber
+          seat.suit = round.trumpSuit
         }
       }
 
-      // Compare only after everyone's score for this round has been counted.
       const lead = Math.max(...seats.map(s => s.score))
       for (const seat of seats) {
         if (lead - seat.score > seat.deficit) {
@@ -52,23 +63,43 @@ export function computeRecords(games) {
 
     seats.sort((a, b) => b.score - a.score)
     const [first, second] = seats
-    for (const seat of seats) {
-      if (seat.score === first.score && seat.deficit > 0) {
-        record('comeback', seat.name, seat.deficit, date, { roundNumber: seat.behindAt })
-      }
-    }
-    if (second && first.score > second.score) {
-      record('closeWin', first.name, first.score - second.score, date, {
-        winnerScore: first.score, runnerUpScore: second.score,
+    const winners = seats.filter(s => s.score === first.score)
+      .map(s => ({ name: s.name, playerId: s.id }))
+    const final = { gameId: game.id, date, roundNumber: rounds }
+    if (second) {
+      boards.closeWin.push({
+        ...final, name: winners.map(w => w.name).join(' & '), playerId: first.id, winners,
+        value: first.score - second.score, winnerScore: first.score, runnerUpScore: second.score,
       })
+    }
+
+    // Keep a player's best performance in each game before ranking across games.
+    for (const seat of seats) {
+      const { name, id, score, made, longest, endRound } = seat
+      const result = { ...final, name, playerId: id }
+      boards.score.push({ ...result, value: score })
+      boards.made.push({ ...result, value: made })
+      boards.accuracy.push({ ...result, value: made / rounds * 100, made })
+      if (longest) boards.streak.push({
+        ...result, value: longest, roundNumber: endRound, startRound: endRound - longest + 1,
+      })
+      if (seat.biggest) boards.bigBid.push({
+        ...result, value: seat.biggest, roundNumber: seat.bidRound, suit: seat.suit,
+      })
+      if (score === first.score) {
+        if (!wins.has(name)) wins.set(name, [])
+        wins.get(name).push({ ...result, value: score, shared: winners.length > 1 })
+        if (seat.deficit) boards.comeback.push({ ...result, value: seat.deficit, roundNumber: seat.behindAt })
+      }
     }
   }
 
-  return Object.fromEntries(Object.entries(boards).map(([key, board]) => {
+  const latest = (a, b) => b.date.localeCompare(a.date) || a.name.localeCompare(b.name)
+  for (const [key, rows] of Object.entries(boards)) {
     const direction = key === 'closeWin' ? 1 : -1
-    const rows = [...board.values()].sort((a, b) =>
-      direction * (a.value - b.value) || a.name.localeCompare(b.name)
-    )
-    return [key, rows]
-  }))
+    rows.sort((a, b) => direction * (a.value - b.value) || latest(a, b))
+  }
+  boards.wins = [...wins].map(([name, games]) => ({ name, value: games.length, games: games.sort(latest) }))
+    .sort((a, b) => b.value - a.value || a.name.localeCompare(b.name))
+  return boards
 }

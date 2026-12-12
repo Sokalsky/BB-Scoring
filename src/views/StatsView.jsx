@@ -1,7 +1,7 @@
 import { useState, useEffect, useMemo } from 'react'
 import { loadGames } from '../storage'
 import { computePlayerStats } from '../engine/scoring'
-import { computeRecords } from '../engine/records'
+import { computeRecords, statsGames } from '../engine/records'
 import BraggingRights from '../components/BraggingRights'
 
 const columns = [
@@ -13,28 +13,14 @@ const columns = [
   { key: 'bidAccuracy', label: 'Bid Acc %', suffix: '%' },
 ]
 
-function Highlight({ label, stats, field, unit }) {
-  const best = Math.max(...stats.map(s => s[field]))
-  const names = stats.filter(s => s[field] === best).map(s => s.name)
-  return (
-    <div className="stats-highlight">
-      <p className="stats-label">{label}</p>
-      <p className="stats-value">
-        {unit ? <>{best} <small>{best === 1 ? unit : unit + 's'}</small></> : `${best.toFixed(0)}%`}
-      </p>
-      <p>{names.join(' · ')}</p>
-    </div>
-  )
-}
-
 function StatsTable({ stats }) {
   return (
     <section>
       <h2 className="stats-heading">By Player</h2>
       <div className="stats-players">
-        {stats.map((s, i) => (
+        {stats.map(s => (
           <article key={s.name} className="stats-panel">
-            <h3>{i === 0 && <span className="stats-crown">♛ </span>}{s.name}</h3>
+            <h3>{s.wins === stats[0].wins && <span className="stats-crown">♛ </span>}{s.name}</h3>
             <dl>
               {columns.map(col => (
                 <div key={col.key}>
@@ -58,7 +44,7 @@ function StatsTable({ stats }) {
           <tbody>
             {stats.map((s, i) => (
               <tr key={s.name}>
-                <td>{i === 0 ? <span className="stats-crown">♛</span> : i + 1}</td>
+                <td>{s.wins === stats[0].wins ? <span className="stats-crown">♛</span> : i + 1}</td>
                 <th scope="row">{s.name}</th>
                 {columns.map(col => <td key={col.key}>{s[col.key]}{col.suffix}</td>)}
               </tr>
@@ -82,28 +68,26 @@ export default function StatsView({ navigate }) {
     loadGames().then(setGames)
   }, [])
 
-  const completed = useMemo(() => games?.filter(game => game.status === 'complete'), [games])
-  const { currentStats, boards } = useMemo(() => {
-    const selected = (completed || []).filter(game =>
-      activeTab === 'all' || activeTab === `${game.players.length}p`
-    )
-    return { currentStats: computePlayerStats(selected), boards: computeRecords(selected) }
-  }, [completed, activeTab])
+  const { selected, currentStats, boards } = useMemo(() => {
+    const selected = statsGames(games || [], activeTab)
+    const currentStats = computePlayerStats(selected).sort((a, b) => b.wins - a.wins)
+    return { selected, currentStats, boards: computeRecords(selected) }
+  }, [games, activeTab])
 
-  if (!completed) return <p className="stats-empty">Loading stats…</p>
+  if (!games) return <p className="stats-empty">Loading stats…</p>
 
-  if (!completed.length) {
+  if (activeTab === 'all' && !selected.length) {
     return (
       <div className="stats-empty">
         <h1>No stats yet</h1>
-        <p>Complete a game to see player statistics.</p>
+        <p>Complete a game with at least three players to see player statistics.</p>
         <button onClick={() => navigate('home')}>Back to Home</button>
       </div>
     )
   }
 
   const tabs = [
-    { id: 'all', label: 'All Games' },
+    { id: 'all', label: 'All (3+)' },
     { id: '3p', label: '3 Player' },
     { id: '4p', label: '4 Player' },
   ]
@@ -120,13 +104,7 @@ export default function StatsView({ navigate }) {
       </div>
       {currentStats.length > 0 ? (
         <>
-          <div className="stats-highlights">
-            <Highlight label="Most Wins" stats={currentStats} field="wins" unit="win" />
-            <Highlight label="Best Game Acc." stats={currentStats} field="bestGameAcc" />
-            <Highlight label="Highest Score" stats={currentStats} field="bestGameScore" unit="pt" />
-            <Highlight label="Most Bids Made" stats={currentStats} field="bestGameBids" unit="bid" />
-          </div>
-          <BraggingRights key={activeTab} boards={boards} />
+          <BraggingRights key={activeTab} boards={boards} games={selected} />
           <StatsTable stats={currentStats} />
         </>
       ) : (

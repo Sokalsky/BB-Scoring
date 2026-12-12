@@ -32,6 +32,7 @@
 }
 .stats-highlights { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
 .stats-highlight {
+  text-align: left;
   background: linear-gradient(120deg, #145e4e, #0d493e);
   border: 1px solid #f3cf7745;
   border-radius: 13px;
@@ -49,7 +50,8 @@
   font: 700 17px/1.2 'Playfair Display', Georgia, serif;
   letter-spacing: -.02em;
 }
-.stats-value { color: var(--gold); margin: 4px 0 6px; font-size: 29px; }
+.stats-highlight:hover { border-color: var(--gold); }
+.stats-value { display: block; color: var(--gold); margin: 4px 0 6px; font-size: 29px; }
 .stats-value small { font: 650 15px Inter, sans-serif; letter-spacing: -.01em; }
 .stats-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; margin: 24px 0 12px; }
 .stats-heading > span, .stats-notes, .stats-recap { color: var(--subtle); font-size: 12px; }
@@ -61,7 +63,7 @@
   box-shadow: 0 8px 22px #00140d1a;
 }
 .stats-record, .stats-result { display: flex; align-items: center; gap: 14px; }
-.stats-record { width: 100%; text-align: left; padding: 12px 19px; }
+.stats-record { width: 100%; text-align: left; padding: 12px 19px; scroll-margin-top: 84px; }
 .stats-record:hover, .stats-record[aria-expanded=true] { background: #ffffff0a; }
 .clubhouse .stats-record:focus-visible { outline-offset: -3px; }
 .stats-records > div + div, .stats-detail, .stats-result, .stats-table tbody tr { border-top: var(--rule); }
@@ -85,7 +87,12 @@
 .stats-record[aria-expanded=true] .stats-chevron { transform: rotate(180deg); }
 .stats-detail { background: #051f1b66; padding: 14px 20px 6px; }
 .stats-detail > p { color: var(--subtle); padding-bottom: 10px; font-size: 13px; }
-.stats-result { padding: 8px 0; }
+.stats-result { width: 100%; text-align: left; padding: 9px 0; gap: 9px; }
+.stats-result:hover, .stats-wins summary:hover { color: var(--gold); }
+.stats-detail .stats-filters { margin: 0 auto 10px; max-width: 360px; font-size: 13px; background: #ffffff0a; }
+.stats-more { width: 100%; color: var(--gold); min-height: 44px; border-top: var(--rule); }
+.stats-wins summary { cursor: pointer; border-top: var(--rule); padding: 13px 0; font-weight: 600; }
+.stats-wins .stats-amount { float: right; font-size: 14px; }
 .stats-result .stats-amount { font-size: 14px; }
 .stats-table table { width: 100%; text-align: right; }
 .stats-table thead { background: #edeedd; color: #214d42; }
@@ -103,12 +110,83 @@
 .stats-notes { line-height: 1.75; margin-top: 15px; }
 .stats-notes strong { color: #fffaf0; }
 
+body:has(.record-dialog[open]) { overflow: hidden; }
+.record-dialog {
+  margin: auto;
+  padding: 0;
+  width: min(850px, 95vw);
+  max-width: none;
+  max-height: 94dvh;
+  border-radius: 20px;
+  color: #fffaf0;
+  background: linear-gradient(115deg, #125648, #09372f);
+  border: 1px solid #d6c88066;
+  box-shadow: 0 18px 75px #00191488;
+  overscroll-behavior: contain;
+}
+.record-dialog::backdrop { background: #001b18bd; }
+.record-dialog[open], .record-dialog .round-sheet { display: flex; flex-direction: column; }
+.record-dialog .round-sheet { border-radius: 0; min-height: 140px; }
+.record-summary, .record-jumps { display: flex; align-items: center; gap: 10px; flex: none; }
+.record-summary { padding: 19px 23px; justify-content: space-between; font-size: 13px; }
+.record-summary .stats-label { color: var(--gold); letter-spacing: .08em; }
+.record-summary h2 { font-size: 28px; margin: 5px 0 8px; }
+.record-summary button {
+  align-self: flex-start;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border: var(--rule);
+  border-radius: 50%;
+}
+.record-summary button:hover { background: #ffffff1a; }
+.record-jumps { background: var(--paper); color: var(--ink); padding: 10px 20px; }
+.record-jumps > div { margin-right: auto; }
+.record-jumps strong { font: 700 20px 'Playfair Display', Georgia, serif; }
+.record-jumps p { font-size: 10px; color: var(--muted); }
+.record-jumps button {
+  background: #e2eee5;
+  padding: 0 12px;
+  min-height: 36px;
+  font-size: 13px;
+  font-weight: 650;
+  border-radius: 9px;
+}
+.record-jumps button:hover { background: #cde4d5; }
+.record-dialog .round-scroll { max-height: 64dvh; overscroll-behavior: contain; }
+.record-dialog .round-legend { flex-wrap: wrap; flex: none; }
+.record-dialog .cards-label, .record-dialog tbody th { width: 100px; text-align: left; }
+.record-number { display: inline-block; width: 45%; text-align: center; margin-right: 5%; color: var(--muted); }
+.record-dialog tbody :is(td, th) { height: 42px; }
+.record-dialog thead [data-selected] { box-shadow: inset 0 3px #e4a336; }
+.record-dialog [data-moment] > th { box-shadow: inset 4px 0 #e4a336; }
+.record-dialog [data-moment] > * { background: #fff4d9; }
+.record-dialog [data-moment] [data-selected], .round-legend .record-key {
+  color: var(--ink);
+  background: #ffe09b;
+  border-color: #dbac4b;
+  font-weight: 700;
+}
+
 @media (max-width: 850px) {
   .stats-label, .stats-table thead { font-size: 10px; letter-spacing: .015em; }
   .stats-highlight { padding: 12px 9px; }
   .stats-table th, .stats-table td { padding: 0 5px; }
 }
 @media (max-width: 720px) {
+  .record-dialog { width: calc(100% - 16px); border-radius: 16px; padding: 0; }
+  .record-summary { padding: 15px; font-size: 12px; }
+  .record-summary h2 { font-size: 22px; }
+  .record-jumps { padding: 8px 11px; gap: 5px; }
+  .record-jumps strong { font-size: 17px; }
+  .record-jumps button { padding: 0 9px; font-size: 12px; }
+  .record-dialog .cards-label, .record-dialog tbody th { width: 78px; }
+  .record-dialog table { min-width: calc(78px + var(--players) * 98px); }
+  .record-dialog tbody :is(td, th) { height: 38px; }
+  .record-dialog .round-legend { gap: 8px 12px; font-size: 10px; padding: 11px; }
+  .stats-detail { padding: 12px 12px 4px; }
+  .stats-result .stats-amount { font-size: 13px; }
+  .stats-result .stats-recap { font-size: 11px; }
   .stats-width { width: calc(100% - 30px); max-width: 540px; }
   .clubhouse .club-header > .stats-width { height: 59px; }
   .stats-page { padding: 19px 0 24px; }
@@ -136,6 +214,7 @@
   .stats-players dl div:nth-child(2) dd { color: var(--gold); }
 }
 @media (max-width: 365px) {
+  .stats-heading > span { max-width: 110px; text-align: right; }
   .stats-record { gap: 7px; padding: 11px 10px; }
   .stats-title { font-size: 14px; }
   .stats-amount { font-size: 13px; }

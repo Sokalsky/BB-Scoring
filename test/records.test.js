@@ -1,13 +1,13 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { computeRecords } from '../src/engine/records.js'
+import { computeRecords, personalBests, statsGames } from '../src/engine/records.js'
 import { calculateRoundScore } from '../src/engine/scoring.js'
 
 function game(rounds, date = '2026-06-01') {
-  const players = ['Sam', 'Jo', 'Lee'].slice(0, rounds[0].length)
+  const players = ['Sam', 'Jo', 'Lee', 'Al'].slice(0, rounds[0].length)
     .map(name => ({ name, id: name + date }))
   return {
-    status: 'complete', players, completedAt: date,
+    id: 'game-' + date, status: 'complete', players, completedAt: date,
     completedRounds: rounds.map(round => ({
       trumpSuit: 'Hearts',
       scores: round.map(([bid, tricks], i) => ({
@@ -27,12 +27,38 @@ test('streaks include zeros, reset on a miss and never span games', () => {
   const b = game([[[1, 1], [0, 1]], [[0, 0], [0, 1]]], '2026-06-02')
   for (const games of [[a, b], [b, a]]) {
     const { streak, bigBid } = computeRecords(games)
-    assert.deepEqual(streak.map(r => [r.name, r.value]), [['Sam', 2], ['Jo', 1]])
+    assert.deepEqual(streak.map(r => [r.name, r.value]), [['Sam', 2], ['Sam', 2], ['Jo', 1]])
+    assert.deepEqual(personalBests(streak).map(r => r.name), ['Sam', 'Jo'])
     assert.equal(streak[0].date, b.completedAt)
+    assert.equal(streak[0].gameId, b.id)
+    assert.equal(streak[0].startRound, 1)
     assert.equal(streak[0].roundNumber, 2)
     assert.deepEqual(bigBid[0], {
+      gameId: a.id, playerId: a.players[0].id,
       name: 'Sam', value: 2, roundNumber: 4, date: a.completedAt, suit: 'Hearts',
     })
+  }
+})
+
+test('records point to the exact game, seat and round even on the same date', () => {
+  const first = game([[[1, 1], [1, 0]]])
+  const second = game([
+    [[1, 0], [1, 1]],
+    [[2, 2], [1, 0]],
+    [[0, 0], [0, 1]],
+  ])
+  second.id = 'evening'
+  second.players[0].id = 'evening-sam'
+  for (const round of second.completedRounds) round.scores[0].playerId = 'evening-sam'
+  for (const games of [[first, second], [second, first]]) {
+    const boards = computeRecords(games)
+    for (const [key, round] of Object.entries({ streak: 3, comeback: 1, bigBid: 2, closeWin: 3 })) {
+      const row = boards[key].find(r => r.name === 'Sam')
+      assert.equal(row.gameId, second.id)
+      assert.equal(row.playerId, second.players[0].id)
+      assert.equal(row.roundNumber, round)
+    }
+    assert.equal(boards.streak[0].startRound, 2)
   }
 })
 
@@ -42,7 +68,9 @@ test('comeback uses the largest end-of-round deficit, including a shared win', (
     [[0, 1], [0, 0]],
   ])])
   assert.deepEqual(comeback.map(r => [r.name, r.value, r.roundNumber]), [['Jo', 9, 1]])
-  assert.deepEqual(closeWin, [])
+  assert.equal(closeWin.length, 1)
+  assert.equal(closeWin[0].value, 0)
+  assert.deepEqual(personalBests(closeWin).map(r => r.name), ['Sam', 'Jo'])
 })
 
 test('photo finish uses second place, keeps the narrowest win and credits ties across games', () => {
@@ -50,7 +78,8 @@ test('photo finish uses second place, keeps the narrowest win and credits ties a
   const b = game([[[0, 0], [1, 1], [0, 2]]])
   const c = game([[[3, 3], [0, 0], [1, 0]]])
   const { closeWin, comeback } = computeRecords([a, b, c])
-  assert.deepEqual(closeWin.map(r => [r.name, r.value]), [['Jo', 1], ['Sam', 1]])
+  assert.deepEqual(closeWin.map(r => [r.name, r.value]), [['Jo', 1], ['Sam', 1], ['Sam', 3]])
+  assert.deepEqual(personalBests(closeWin).map(r => r.name), ['Jo', 'Sam'])
   assert.equal(closeWin[0].winnerScore, 11)
   assert.equal(closeWin[0].runnerUpScore, 10)
   assert.deepEqual(comeback, [])
@@ -62,7 +91,23 @@ test('unfinished games, missed bids and zero bids cannot claim the highest bid',
   const boards = computeRecords([active, finished])
   assert.deepEqual(boards.bigBid, [])
   assert.equal(boards.streak[0].value, 1)
-  assert.deepEqual(computeRecords([active]), {
-    streak: [], comeback: [], bigBid: [], closeWin: [],
-  })
+  assert.ok(Object.values(computeRecords([active])).every(board => board.length === 0))
+})
+
+test('stats exclude heads-up games and apply the same size filters to every board', () => {
+  const two = game([[[13, 13], [13, 13]]])
+  const three = game([[[1, 1], [1, 0], [2, 1]], [[2, 2], [0, 0], [1, 0]]], '2026-06-02')
+  const four = game([[[2, 2], [2, 2], [0, 1], [1, 0]]], '2026-06-03')
+  const games = [two, three, four, { ...three, status: 'active' }]
+  assert.deepEqual(statsGames(games), [three, four])
+  assert.deepEqual(statsGames(games, '3p'), [three])
+  assert.deepEqual(statsGames(games, '4p'), [four])
+  const boards = computeRecords(statsGames(games))
+  assert.deepEqual(boards.wins.map(r => [r.name, r.value]), [['Sam', 2], ['Jo', 1]])
+  assert.deepEqual(boards.wins[0].games.map(r => r.gameId), [four.id, three.id])
+  assert.equal(boards.accuracy[0].value, 100)
+  assert.equal(boards.score[0].value, 23)
+  assert.equal(boards.made[0].value, 2)
+  assert.equal(boards.closeWin[0].gameId, four.id)
+  assert.equal(boards.bigBid[0].value, 2)
 })
