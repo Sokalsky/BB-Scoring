@@ -132,6 +132,38 @@ test('stats exclude heads-up games and apply the same size filters to every boar
   assert.equal(boards.bigBid[0].value, 2)
   assert.equal(boards.mostTricks[0].value, 3)
   assert.equal(boards.fewestTricks[0].gameId, four.id)
+  assert.equal(boards.mostTricksBid[0].value, 3)
+  assert.equal(boards.fewestTricksBid[0].gameId, four.id)
+})
+
+test('total tricks bid includes misses and zero bids, ranks both ways and averages per game', () => {
+  const a = game([[[3, 1], [1, 1], [0, 1]], [[2, 1], [1, 1], [0, 0]]])
+  const b = game([[[0, 2], [5, 1], [1, 2], [2, 0]]], '2026-06-02')
+  const games = [a, b, game([[[9, 9], [0, 0]]]), { ...a, status: 'active' }]
+  const { mostTricksBid, fewestTricksBid } = computeRecords(statsGames(games))
+  assert.deepEqual(mostTricksBid.map(r => r.value), [5, 5, 2, 2, 1, 0, 0])
+  assert.deepEqual(fewestTricksBid.map(r => r.value), [0, 0, 1, 2, 2, 5, 5])
+  assert.equal(mostTricksBid[0].gameId, b.id)
+  assert.equal(mostTricksBid[1].playerId, a.players[0].id)
+  assert.equal(mostTricksBid[1].roundNumber, 2)
+  assert.deepEqual(personalBests(mostTricksBid).map(r => r.value), [5, 5, 2, 1])
+  assert.deepEqual(personalBests(fewestTricksBid).map(r => r.value), [0, 0, 2, 2])
+  const averages = tab => Object.fromEntries(computePlayerStats(statsGames(games, tab)).map(s => [s.name, s.avgTricksBid]))
+  assert.deepEqual(averages(), { Sam: '2.5', Jo: '3.5', Lee: '0.5', Al: '2.0' })
+  assert.equal(averages('3p').Sam, '5.0')
+  assert.equal(averages('4p').Sam, '0.0')
+})
+
+test('incomplete bid histories cannot set records or dilute a player’s average', () => {
+  const a = game([[[3, 1], [1, 1], [0, 1]], [[2, 1], [1, 1], [0, 0]]])
+  a.completedRounds[0].bids.shift()
+  a.completedRounds[1].bids[1].bid = null
+  const { mostTricksBid, fewestTricksBid } = computeRecords([a])
+  assert.deepEqual(mostTricksBid.map(r => r.name), ['Lee'])
+  assert.deepEqual(fewestTricksBid.map(r => r.name), ['Lee'])
+  assert.equal(computePlayerStats([a]).find(s => s.name === 'Sam').avgTricksBid, '—')
+  const b = game([[[2, 2], [1, 0], [0, 0]]], '2026-06-02')
+  assert.equal(computePlayerStats([a, b]).find(s => s.name === 'Sam').avgTricksBid, '2.0')
 })
 
 test('trick records total every round, keep zero and rank each player in both directions', () => {

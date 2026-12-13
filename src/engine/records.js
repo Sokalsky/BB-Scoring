@@ -23,7 +23,7 @@ export function personalBests(rows) {
 export function computeRecords(games) {
   const boards = {
     streak: [], comeback: [], bigBid: [], closeWin: [], accuracy: [], score: [], made: [],
-    mostTricks: [], fewestTricks: [],
+    mostTricks: [], fewestTricks: [], mostTricksBid: [], fewestTricksBid: [],
   }
   const wins = new Map()
 
@@ -32,7 +32,7 @@ export function computeRecords(games) {
     const date = game.completedAt || game.createdAt || ''
     const rounds = game.completedRounds.length
     const seats = game.players.map(({ id, name }) => ({
-      id, name, score: 0, tricks: 0, made: 0, streak: 0, longest: 0, biggest: 0, deficit: 0,
+      id, name, score: 0, tricks: 0, tricksBid: 0, made: 0, streak: 0, longest: 0, biggest: 0, deficit: 0,
     }))
 
     for (const [index, round] of game.completedRounds.entries()) {
@@ -41,6 +41,7 @@ export function computeRecords(games) {
         const entry = round.scores.find(s => s.playerId === seat.id)
         seat.score += entry?.roundScore ?? 0
         seat.tricks = addTricks(seat.tricks, entry?.tricks)
+        seat.tricksBid = addTricks(seat.tricksBid, round.bids.find(b => b.playerId === seat.id)?.bid)
         if (!entry || entry.bid == null || entry.bid !== entry.tricks) {
           seat.streak = 0
           continue
@@ -90,6 +91,11 @@ export function computeRecords(games) {
         boards.mostTricks.push(total)
         boards.fewestTricks.push(total)
       }
+      if (seat.tricksBid !== null) {
+        const total = { ...result, value: seat.tricksBid }
+        boards.mostTricksBid.push(total)
+        boards.fewestTricksBid.push(total)
+      }
       boards.accuracy.push({ ...result, value: made / rounds * 100, made })
       if (longest) boards.streak.push({
         ...result, value: longest, roundNumber: endRound, startRound: endRound - longest + 1,
@@ -107,7 +113,7 @@ export function computeRecords(games) {
 
   const latest = (a, b) => b.date.localeCompare(a.date) || a.name.localeCompare(b.name)
   for (const [key, rows] of Object.entries(boards)) {
-    const direction = key === 'closeWin' || key === 'fewestTricks' ? 1 : -1
+    const direction = ['closeWin', 'fewestTricks', 'fewestTricksBid'].includes(key) ? 1 : -1
     rows.sort((a, b) => direction * (a.value - b.value) || latest(a, b))
   }
   boards.wins = [...wins].map(([name, games]) => ({ name, value: games.length, games: games.sort(latest) }))

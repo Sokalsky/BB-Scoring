@@ -69,6 +69,16 @@ const trickRecords = [
     rule: 'Fewest tricks taken across all rounds of one game, including missed bids.',
     format: tricks, recap: finalRound,
   },
+  {
+    key: 'mostTricksBid', title: 'Most Tricks Bid', suit: '♦',
+    rule: 'Highest sum of one player’s bids across all rounds of a game, including missed bids.',
+    format: tricks, recap: finalRound,
+  },
+  {
+    key: 'fewestTricksBid', title: 'Fewest Tricks Bid', suit: '♣',
+    rule: 'Lowest sum of one player’s bids across all rounds of a game, including missed bids.',
+    format: tricks, recap: finalRound,
+  },
 ]
 
 const win = {

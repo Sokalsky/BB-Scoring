@@ -100,6 +100,8 @@ export function computePlayerStats(games) {
           totalScore: 0,
           totalTricks: 0,
           gamesWithTricks: 0,
+          totalTricksBid: 0,
+          gamesWithBids: 0,
           bestGameScore: 0,
           bestGameAcc: 0,
           bestGameBidMatches: 0,
@@ -115,9 +117,11 @@ export function computePlayerStats(games) {
       let gameRounds = 0;
       let gameBidMatches = 0;
       let gameTricks = 0;
+      let gameTricksBid = 0;
       game.completedRounds.forEach(round => {
         const bidEntry = round.bids.find(b => b.playerId === player.id);
         const tricksEntry = round.tricks.find(t => t.playerId === player.id);
+        gameTricksBid = addTricks(gameTricksBid, bidEntry?.bid);
         gameTricks = addTricks(gameTricks, tricksEntry?.tricks);
         if (!bidEntry || !tricksEntry) return;
         s.totalRounds++;
@@ -131,6 +135,10 @@ export function computePlayerStats(games) {
         s.totalTricks += gameTricks;
         s.gamesWithTricks++;
       }
+      if (gameTricksBid !== null && game.completedRounds.length) {
+        s.totalTricksBid += gameTricksBid;
+        s.gamesWithBids++;
+      }
       if (gameBidMatches > s.bestGameBidMatches) s.bestGameBidMatches = gameBidMatches;
       const gameAcc = gameRounds ? (gameBidMatches / gameRounds) * 100 : 0;
       if (gameAcc > s.bestGameAcc) s.bestGameAcc = gameAcc;
@@ -143,6 +151,7 @@ export function computePlayerStats(games) {
       winRate: s.gamesPlayed ? ((s.wins / s.gamesPlayed) * 100).toFixed(0) : '0',
       avgScore: s.gamesPlayed ? (s.totalScore / s.gamesPlayed).toFixed(1) : '0.0',
       avgTricks: s.gamesWithTricks ? (s.totalTricks / s.gamesWithTricks).toFixed(1) : '—',
+      avgTricksBid: s.gamesWithBids ? (s.totalTricksBid / s.gamesWithBids).toFixed(1) : '—',
       bidAccuracy: s.totalRounds ? ((s.bidMatches / s.totalRounds) * 100).toFixed(0) : '0',
       bestGameAccuracy: s.bestGameAcc.toFixed(0),
       bestGameBids: s.bestGameBidMatches,

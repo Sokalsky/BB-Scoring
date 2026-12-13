@@ -99,10 +99,11 @@
 .stats-result .round-crown { color: var(--gold); }
 .stats-table table { width: 100%; text-align: right; }
 .stats-table thead { background: #edeedd; color: #214d42; }
-.stats-table th, .stats-table td { padding: 0 9px; height: 46px; white-space: nowrap; }
-.stats-table thead th { height: 40px; }
+.stats-table th, .stats-table td { padding: 0 7px; height: 46px; white-space: nowrap; }
+.stats-table thead th { height: 48px; }
+.stats-table thead th:nth-child(n+6) { white-space: normal; overflow-wrap: normal; text-wrap: balance; }
 .stats-table tbody th { font-size: 16px; }
-.stats-table tr > :nth-child(2) { text-align: left; white-space: normal; }
+.stats-table tr > :nth-child(2) { min-width: 85px; text-align: left; white-space: normal; }
 .stats-table tr > :first-child { width: 47px; text-align: center; padding-left: 15px; }
 .stats-table tr > :last-child { padding-right: 20px; }
 .stats-table tbody tr:nth-child(even) { background: #ffffff06; }
@@ -211,9 +212,9 @@ body:has(.record-dialog[open]) { overflow: hidden; }
   .stats-table { display: none; }
   .stats-players { display: grid; gap: 12px; }
   .stats-players h3 { background: #155446; padding: 11px 15px; border-bottom: var(--rule); }
-  .stats-players dl { display: grid; grid-template-columns: repeat(12, 1fr); text-align: center; gap: 12px 0; padding: 13px 6px; }
-  .stats-players dl > div { grid-column: span 3; }
-  .stats-players dl > div:nth-child(-n+3) { grid-column: span 4; }
+  .stats-players dl { display: grid; grid-template-columns: repeat(6, 1fr); text-align: center; gap: 12px 0; padding: 13px 6px; }
+  .stats-players dl > div { grid-column: span 2; }
+  .stats-players dl > div:is(:nth-child(4), :nth-child(5)) { grid-column: span 3; }
   .stats-players dt { font-size: 11px; color: var(--subtle); }
   .stats-players dd { font-weight: 700; font-size: 16px; }
   .stats-players dl div:nth-child(2) dd { color: var(--gold); }
