@@ -77,8 +77,13 @@ export function getWinners(game) {
   return game.players.filter(p => totals[p.id] === max);
 }
 
+// Missing counts invalidate the game total. Zero tricks is a valid result.
+export function addTricks(total, tricks) {
+  return total !== null && Number.isInteger(tricks) && tricks >= 0 ? total + tricks : null;
+}
+
 export function computePlayerStats(games) {
-  const statsMap = {};
+  const statsMap = Object.create(null);
 
   games.filter(g => g.status === 'complete').forEach(game => {
     const cumScores = getCumulativeScores(game.completedRounds, game.players);
@@ -93,6 +98,8 @@ export function computePlayerStats(games) {
           totalRounds: 0,
           bidMatches: 0,
           totalScore: 0,
+          totalTricks: 0,
+          gamesWithTricks: 0,
           bestGameScore: 0,
           bestGameAcc: 0,
           bestGameBidMatches: 0,
@@ -107,9 +114,11 @@ export function computePlayerStats(games) {
 
       let gameRounds = 0;
       let gameBidMatches = 0;
+      let gameTricks = 0;
       game.completedRounds.forEach(round => {
         const bidEntry = round.bids.find(b => b.playerId === player.id);
         const tricksEntry = round.tricks.find(t => t.playerId === player.id);
+        gameTricks = addTricks(gameTricks, tricksEntry?.tricks);
         if (!bidEntry || !tricksEntry) return;
         s.totalRounds++;
         gameRounds++;
@@ -118,6 +127,10 @@ export function computePlayerStats(games) {
           gameBidMatches++;
         }
       });
+      if (gameTricks !== null && game.completedRounds.length) {
+        s.totalTricks += gameTricks;
+        s.gamesWithTricks++;
+      }
       if (gameBidMatches > s.bestGameBidMatches) s.bestGameBidMatches = gameBidMatches;
       const gameAcc = gameRounds ? (gameBidMatches / gameRounds) * 100 : 0;
       if (gameAcc > s.bestGameAcc) s.bestGameAcc = gameAcc;
@@ -129,6 +142,7 @@ export function computePlayerStats(games) {
       ...s,
       winRate: s.gamesPlayed ? ((s.wins / s.gamesPlayed) * 100).toFixed(0) : '0',
       avgScore: s.gamesPlayed ? (s.totalScore / s.gamesPlayed).toFixed(1) : '0.0',
+      avgTricks: s.gamesWithTricks ? (s.totalTricks / s.gamesWithTricks).toFixed(1) : '—',
       bidAccuracy: s.totalRounds ? ((s.bidMatches / s.totalRounds) * 100).toFixed(0) : '0',
       bestGameAccuracy: s.bestGameAcc.toFixed(0),
       bestGameBids: s.bestGameBidMatches,

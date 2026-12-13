@@ -208,7 +208,9 @@ body:has(.record-dialog[open]) { overflow: hidden; }
   .stats-table { display: none; }
   .stats-players { display: grid; gap: 12px; }
   .stats-players h3 { background: #155446; padding: 11px 15px; border-bottom: var(--rule); }
-  .stats-players dl { display: grid; grid-template-columns: repeat(3, 1fr); text-align: center; gap: 12px 0; padding: 13px; }
+  .stats-players dl { display: grid; grid-template-columns: repeat(12, 1fr); text-align: center; gap: 12px 0; padding: 13px 6px; }
+  .stats-players dl > div { grid-column: span 3; }
+  .stats-players dl > div:nth-child(-n+3) { grid-column: span 4; }
   .stats-players dt { font-size: 11px; color: var(--subtle); }
   .stats-players dd { font-weight: 700; font-size: 16px; }
   .stats-players dl div:nth-child(2) dd { color: var(--gold); }

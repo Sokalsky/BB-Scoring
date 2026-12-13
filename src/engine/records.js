@@ -1,3 +1,5 @@
+import { addTricks } from './scoring.js'
+
 // Keep two-player games in history, but out of every statistics view.
 export function statsGames(games, tab = 'all') {
   return games.filter(game => game.status === 'complete' && game.completedRounds.length > 0
@@ -38,10 +40,7 @@ export function computeRecords(games) {
       for (const seat of seats) {
         const entry = round.scores.find(s => s.playerId === seat.id)
         seat.score += entry?.roundScore ?? 0
-        // Count misses too. An unrecorded round must never produce a new low.
-        if (seat.tricks !== null) {
-          seat.tricks = Number.isInteger(entry?.tricks) && entry.tricks >= 0 ? seat.tricks + entry.tricks : null
-        }
+        seat.tricks = addTricks(seat.tricks, entry?.tricks)
         if (!entry || entry.bid == null || entry.bid !== entry.tricks) {
           seat.streak = 0
           continue

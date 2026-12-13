@@ -10,6 +10,7 @@ const columns = [
   { key: 'winRate', label: 'Win %', suffix: '%' },
   { key: 'avgScore', label: 'Avg Score' },
   { key: 'bestGameScore', label: 'Best Score' },
+  { key: 'avgTricks', label: 'Avg Tricks' },
   { key: 'bidAccuracy', label: 'Bid Acc %', suffix: '%' },
 ]
 
@@ -55,6 +56,7 @@ function StatsTable({ stats }) {
       <div className="stats-notes">
         <p><strong>Bid Acc %</strong> — rounds where tricks won matched the bid</p>
         <p><strong>Avg Score</strong> — average final score per completed game</p>
+        <p><strong>Avg Tricks</strong> — average total tricks won per completed game</p>
       </div>
     </section>
   )

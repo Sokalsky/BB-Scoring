@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { computeRecords, personalBests, statsGames } from '../src/engine/records.js'
-import { calculateRoundScore } from '../src/engine/scoring.js'
+import { calculateRoundScore, computePlayerStats } from '../src/engine/scoring.js'
 
 function game(rounds, date = '2026-06-01') {
   const players = ['Sam', 'Jo', 'Lee', 'Al'].slice(0, rounds[0].length)
@@ -10,6 +10,8 @@ function game(rounds, date = '2026-06-01') {
     id: 'game-' + date, status: 'complete', players, completedAt: date,
     completedRounds: rounds.map(round => ({
       trumpSuit: 'Hearts',
+      bids: round.map(([bid], i) => ({ playerId: players[i].id, bid })),
+      tricks: round.map(([, tricks], i) => ({ playerId: players[i].id, tricks })),
       scores: round.map(([bid, tricks], i) => ({
         playerId: players[i].id, bid, tricks, roundScore: calculateRoundScore(bid, tricks),
       })),
@@ -142,4 +144,17 @@ test('a missing trick count cannot set a record for either extreme', () => {
   const { mostTricks, fewestTricks } = computeRecords([g])
   assert.deepEqual(mostTricks.map(r => r.name), ['Jo'])
   assert.deepEqual(fewestTricks.map(r => r.name), ['Jo'])
+})
+
+test('Avg Tricks averages whole games for each player including zero and missed bids', () => {
+  const a = game([[[1, 4], [1, 0], [0, 0]], [[1, 1], [1, 1], [0, 0]]])
+  const b = game([[[2, 0], [0, 1], [0, 1], [0, 2]]], '2026-06-02')
+  const games = [a, b, game([[[1, 13], [1, 0]]]), { ...a, status: 'active' }]
+  const averages = tab => Object.fromEntries(computePlayerStats(statsGames(games, tab)).map(s => [s.name, s.avgTricks]))
+  assert.deepEqual(averages(), { Sam: '2.5', Jo: '1.0', Lee: '0.5', Al: '2.0' })
+  assert.equal(averages('3p').Sam, '5.0')
+  assert.equal(averages('4p').Sam, '0.0')
+  a.completedRounds[0].tricks.shift()
+  assert.equal(averages().Sam, '0.0')
+  assert.equal(averages('3p').Sam, '—')
 })
