@@ -36,9 +36,27 @@ test('streaks include zeros, reset on a miss and never span games', () => {
     assert.equal(streak[0].startRound, 1)
     assert.equal(streak[0].roundNumber, 2)
     assert.deepEqual(bigBid[0], {
-      gameId: a.id, playerId: a.players[0].id,
+      gameId: a.id, playerId: a.players[0].id, wonGame: true,
       name: 'Sam', value: 2, roundNumber: 4, date: a.completedAt, suit: 'Hearts',
     })
+  }
+})
+
+test('crowns follow the final winner of each game, including shared wins and personal bests', () => {
+  const loss = game([[[3, 3], [1, 1], [0, 1]], [[1, 0], [1, 1], [0, 2]]])
+  const tie = game([[[1, 1], [1, 1], [1, 0]]], '2026-06-02')
+  const boards = computeRecords([loss, tie])
+  assert.equal(boards.bigBid[0].name, 'Sam')
+  assert.equal(boards.bigBid[0].wonGame, false)
+  assert.equal(personalBests(boards.bigBid).find(r => r.name === 'Sam').wonGame, false)
+  assert.ok(personalBests(boards.closeWin).every(row => row.wonGame))
+  for (const [key, rows] of Object.entries(boards)) {
+    const results = key === 'wins' ? rows.flatMap(r => r.games) : rows
+    assert.ok(results.length > 0, key)
+    for (const row of results) {
+      const won = row.gameId === loss.id ? row.name === 'Jo' : row.name !== 'Lee'
+      assert.equal(row.wonGame, won, key + ' ' + row.name)
+    }
   }
 })
 

@@ -20,9 +20,9 @@ export function Suit({ suit, size = 14 }) {
   )
 }
 
-export function Crown() {
+export function Crown({ label = 'Leader' }) {
   return (
-    <svg className="round-crown" width="17" height="17" viewBox="0 0 20 20" role="img" aria-label="Leader">
+    <svg className="round-crown" width="17" height="17" viewBox="0 0 20 20" role="img" aria-label={label}>
       <path fill="currentColor" d="M1 4l5 4 4-6 4 6 5-4-2 10H3zm3 12h12v2H4z" />
     </svg>
   )

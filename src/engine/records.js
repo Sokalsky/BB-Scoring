@@ -74,7 +74,7 @@ export function computeRecords(games) {
     const final = { gameId: game.id, date, roundNumber: rounds }
     if (second) {
       boards.closeWin.push({
-        ...final, name: winners.map(w => w.name).join(' & '), playerId: first.id, winners,
+        ...final, name: winners.map(w => w.name).join(' & '), playerId: first.id, winners, wonGame: true,
         value: first.score - second.score, winnerScore: first.score, runnerUpScore: second.score,
       })
     }
@@ -82,7 +82,7 @@ export function computeRecords(games) {
     // Keep a player's best performance in each game before ranking across games.
     for (const seat of seats) {
       const { name, id, score, made, longest, endRound } = seat
-      const result = { ...final, name, playerId: id }
+      const result = { ...final, name, playerId: id, wonGame: score === first.score }
       boards.score.push({ ...result, value: score })
       boards.made.push({ ...result, value: made })
       if (seat.tricks !== null) {
@@ -97,7 +97,7 @@ export function computeRecords(games) {
       if (seat.biggest) boards.bigBid.push({
         ...result, value: seat.biggest, roundNumber: seat.bidRound, suit: seat.suit,
       })
-      if (score === first.score) {
+      if (result.wonGame) {
         if (!wins.has(name)) wins.set(name, [])
         wins.get(name).push({ ...result, value: score, shared: winners.length > 1 })
         if (seat.deficit) boards.comeback.push({ ...result, value: seat.deficit, roundNumber: seat.behindAt })

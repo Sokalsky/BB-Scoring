@@ -93,7 +93,8 @@
 .stats-more { width: 100%; color: var(--gold); min-height: 44px; border-top: var(--rule); }
 .stats-wins summary { cursor: pointer; border-top: var(--rule); padding: 13px 0; font-weight: 600; }
 .stats-wins .stats-amount { float: right; font-size: 14px; }
-.stats-result .stats-amount { font-size: 14px; }
+.stats-result .stats-amount { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; }
+.stats-result .round-crown { color: var(--gold); }
 .stats-table table { width: 100%; text-align: right; }
 .stats-table thead { background: #edeedd; color: #214d42; }
 .stats-table th, .stats-table td { padding: 0 9px; height: 46px; white-space: nowrap; }

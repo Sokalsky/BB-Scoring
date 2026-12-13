@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react'
 import { personalBests } from '../engine/records'
 import RecordScorecard from './RecordScorecard'
+import { Crown } from './RoundHeader'
 
 const points = value => value === 1 ? '1 pt' : `${value} pts`
 const tricks = value => value === 1 ? '1 trick' : `${value} tricks`
@@ -102,7 +103,10 @@ function Results({ record, rows, onSelect }) {
                 {record.recap(row)}{date && ` · ${date}`}
               </span>
             </span>
-            <span className="stats-amount">{record.format(row.value)}</span>
+            <span className="stats-amount">
+              {row.wonGame && <span title="Won this game"><Crown label="Won this game" /></span>}
+              {record.format(row.value)}
+            </span>
             <svg aria-hidden="true" viewBox="0 0 16 16" className="stats-chevron">
               <path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
