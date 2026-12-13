@@ -19,7 +19,10 @@ export function personalBests(rows) {
 }
 
 export function computeRecords(games) {
-  const boards = { streak: [], comeback: [], bigBid: [], closeWin: [], accuracy: [], score: [], made: [] }
+  const boards = {
+    streak: [], comeback: [], bigBid: [], closeWin: [], accuracy: [], score: [], made: [],
+    mostTricks: [], fewestTricks: [],
+  }
   const wins = new Map()
 
   for (const game of games) {
@@ -27,7 +30,7 @@ export function computeRecords(games) {
     const date = game.completedAt || game.createdAt || ''
     const rounds = game.completedRounds.length
     const seats = game.players.map(({ id, name }) => ({
-      id, name, score: 0, made: 0, streak: 0, longest: 0, biggest: 0, deficit: 0,
+      id, name, score: 0, tricks: 0, made: 0, streak: 0, longest: 0, biggest: 0, deficit: 0,
     }))
 
     for (const [index, round] of game.completedRounds.entries()) {
@@ -35,6 +38,10 @@ export function computeRecords(games) {
       for (const seat of seats) {
         const entry = round.scores.find(s => s.playerId === seat.id)
         seat.score += entry?.roundScore ?? 0
+        // Count misses too. An unrecorded round must never produce a new low.
+        if (seat.tricks !== null) {
+          seat.tricks = Number.isInteger(entry?.tricks) && entry.tricks >= 0 ? seat.tricks + entry.tricks : null
+        }
         if (!entry || entry.bid == null || entry.bid !== entry.tricks) {
           seat.streak = 0
           continue
@@ -79,6 +86,11 @@ export function computeRecords(games) {
       const result = { ...final, name, playerId: id }
       boards.score.push({ ...result, value: score })
       boards.made.push({ ...result, value: made })
+      if (seat.tricks !== null) {
+        const total = { ...result, value: seat.tricks }
+        boards.mostTricks.push(total)
+        boards.fewestTricks.push(total)
+      }
       boards.accuracy.push({ ...result, value: made / rounds * 100, made })
       if (longest) boards.streak.push({
         ...result, value: longest, roundNumber: endRound, startRound: endRound - longest + 1,
@@ -96,7 +108,7 @@ export function computeRecords(games) {
 
   const latest = (a, b) => b.date.localeCompare(a.date) || a.name.localeCompare(b.name)
   for (const [key, rows] of Object.entries(boards)) {
-    const direction = key === 'closeWin' ? 1 : -1
+    const direction = key === 'closeWin' || key === 'fewestTricks' ? 1 : -1
     rows.sort((a, b) => direction * (a.value - b.value) || latest(a, b))
   }
   boards.wins = [...wins].map(([name, games]) => ({ name, value: games.length, games: games.sort(latest) }))

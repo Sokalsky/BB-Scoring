@@ -3,6 +3,7 @@ import { personalBests } from '../engine/records'
 import RecordScorecard from './RecordScorecard'
 
 const points = value => value === 1 ? '1 pt' : `${value} pts`
+const tricks = value => value === 1 ? '1 trick' : `${value} tricks`
 const records = [
   {
     key: 'streak', title: 'Hot Streak', suit: '♠',
@@ -20,7 +21,7 @@ const records = [
   {
     key: 'bigBid', title: 'Biggest Bid Made', suit: '♦',
     rule: 'Highest bid matched exactly, starting at one trick.',
-    format: value => value === 1 ? '1 trick' : `${value} tricks`,
+    format: tricks,
     recap: ({ roundNumber, suit }) => [`Round ${roundNumber}`, suit].filter(Boolean).join(' · '),
   },
   {
@@ -53,6 +54,19 @@ const highlights = [
     key: 'made', title: 'Most Bids Made', suit: '♣',
     rule: 'Most bids matched exactly in one game, including zeros.',
     format: value => value === 1 ? '1 bid' : `${value} bids`, recap: finalRound,
+  },
+]
+
+const trickRecords = [
+  {
+    key: 'mostTricks', title: 'Most Tricks Won', suit: '♠',
+    rule: 'Most tricks taken across all rounds of one game, including missed bids.',
+    format: tricks, recap: finalRound,
+  },
+  {
+    key: 'fewestTricks', title: 'Fewest Tricks Won', suit: '♥',
+    rule: 'Fewest tricks taken across all rounds of one game, including missed bids.',
+    format: tricks, recap: finalRound,
   },
 ]
 
@@ -183,7 +197,7 @@ export default function BraggingRights({ boards, games }) {
         <span>{games.length} {games.length === 1 ? 'game' : 'games'} · {sizes.size === 1 ? games[0].players.length : '3+'} players</span>
       </div>
       <div ref={panel} className="stats-panel stats-records">
-        {[...records, ...highlights].map(record => (
+        {[...records, ...highlights, ...trickRecords].map(record => (
           <RecordRow
             key={record.key}
             record={record}

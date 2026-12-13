@@ -110,4 +110,36 @@ test('stats exclude heads-up games and apply the same size filters to every boar
   assert.equal(boards.made[0].value, 2)
   assert.equal(boards.closeWin[0].gameId, four.id)
   assert.equal(boards.bigBid[0].value, 2)
+  assert.equal(boards.mostTricks[0].value, 3)
+  assert.equal(boards.fewestTricks[0].gameId, four.id)
+})
+
+test('trick records total every round, keep zero and rank each player in both directions', () => {
+  const a = game([
+    [[0, 3], [1, 1], [0, 0]],
+    [[1, 2], [1, 1], [0, 0]],
+  ])
+  const b = game([
+    [[1, 1], [0, 3], [0, 0]],
+    [[0, 0], [1, 2], [1, 1]],
+  ], '2026-06-02')
+  const { mostTricks, fewestTricks } = computeRecords([a, b])
+  assert.deepEqual(mostTricks.map(r => r.value), [5, 5, 2, 1, 1, 0])
+  assert.deepEqual(fewestTricks.map(r => r.value), [0, 1, 1, 2, 5, 5])
+  assert.equal(mostTricks[0].gameId, b.id)
+  assert.equal(mostTricks[0].playerId, b.players[1].id)
+  assert.equal(mostTricks[0].roundNumber, 2)
+  assert.equal(fewestTricks[0].gameId, a.id)
+  assert.equal(fewestTricks[0].playerId, a.players[2].id)
+  assert.deepEqual(personalBests(mostTricks).map(r => r.value), [5, 5, 1])
+  assert.deepEqual(personalBests(fewestTricks).map(r => r.value), [0, 1, 2])
+})
+
+test('a missing trick count cannot set a record for either extreme', () => {
+  const g = game([[[1, 1], [0, 0], [0, 2]], [[1, 1], [1, 1], [0, 0]]])
+  g.completedRounds[0].scores[0].tricks = null
+  g.completedRounds[1].scores.pop()
+  const { mostTricks, fewestTricks } = computeRecords([g])
+  assert.deepEqual(mostTricks.map(r => r.name), ['Jo'])
+  assert.deepEqual(fewestTricks.map(r => r.name), ['Jo'])
 })
