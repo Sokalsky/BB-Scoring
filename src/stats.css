@@ -24,7 +24,9 @@
   margin: 18px 0;
 }
 .stats-filters button { border-radius: 8px; font-weight: 650; flex: 1; min-height: 37px; color: #d7e7df; }
-.stats-filters button:hover { background: #ffffff12; }
+@media (hover: hover) {
+  .stats-filters button[aria-pressed=false]:hover { background: #ffffff12; }
+}
 .stats-filters [aria-pressed=true] {
   background: linear-gradient(#ffde91, #efbc5a);
   color: #103c33;
