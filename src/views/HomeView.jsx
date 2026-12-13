@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react'
-import { loadGames, deleteGame } from '../storage'
+import { deleteGame } from '../storage'
 import { getCumulativeScores } from '../engine/scoring'
 import Scoreboard from '../components/Scoreboard'
 import emblem from '../assets/scorekeeper.svg'
@@ -119,13 +119,8 @@ function CompletedGame({ game, expanded, onToggle, onRemove }) {
   )
 }
 
-export default function HomeView({ navigate }) {
-  const [games, setGames] = useState(null)
+export default function HomeView({ navigate, games, setGames }) {
   const [expandedGameId, setExpandedGameId] = useState(null)
-
-  useEffect(() => {
-    loadGames().then(setGames)
-  }, [])
 
   const handleRemove = async (id, verb) => {
     if (!confirm(`${verb} this game? This cannot be undone.`)) return

@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { loadGames } from './storage'
 import HomeView from './views/HomeView'
 import SetupView from './views/SetupView'
 import GameView from './views/GameView'
@@ -10,6 +11,19 @@ import './stats.css'
 export default function App() {
   const [view, setView] = useState('home')
   const [currentGameId, setCurrentGameId] = useState(null)
+  const [games, setGames] = useState(null)
+  const needsHistory = view === 'home' || view === 'setup'
+
+  // Setup can open before the homepage finishes loading the game history.
+  useEffect(() => {
+    if (!needsHistory) {
+      setGames(null)
+      return
+    }
+    let current = true
+    loadGames().then(history => { if (current) setGames(history) })
+    return () => { current = false }
+  }, [needsHistory])
 
   const navigate = (v, gameId = null) => {
     setView(v)
@@ -39,8 +53,8 @@ export default function App() {
         </div>
       </header>
       <main className={`${width} ${layout}`}>
-        {home && <HomeView navigate={navigate} />}
-        {view === 'setup' && <SetupView navigate={navigate} />}
+        {home && <HomeView navigate={navigate} games={games} setGames={setGames} />}
+        {view === 'setup' && <SetupView navigate={navigate} games={games} />}
         {view === 'game' && <GameView gameId={currentGameId} navigate={navigate} />}
         {stats && <StatsView navigate={navigate} />}
       </main>

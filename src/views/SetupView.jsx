@@ -1,8 +1,11 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
+import PlayerNameInput from '../components/PlayerNameInput'
+import { matchingNames, resolveName, statsNames } from '../engine/playerNames'
 import { getMaxCards, getDefaultMaxCards, getDefaultMinCards, generateRoundSequence } from '../engine/scoring'
 import { saveGame, generateId } from '../storage'
 
-export default function SetupView({ navigate }) {
+export default function SetupView({ navigate, games }) {
+  const knownNames = useMemo(() => statsNames(games ?? []), [games])
   const [playerCount, setPlayerCount] = useState(4)
   const [playerNames, setPlayerNames] = useState(['', '', '', ''])
   const [maxCards, setMaxCards] = useState(getDefaultMaxCards(4))
@@ -33,7 +36,7 @@ export default function SetupView({ navigate }) {
   }
 
   const handleStart = async () => {
-    const trimmed = playerNames.slice(0, playerCount).map(n => n.trim())
+    const trimmed = playerNames.map(name => resolveName(knownNames, name))
     if (trimmed.some(n => !n)) {
       setError('All player names are required.')
       return
@@ -73,8 +76,6 @@ export default function SetupView({ navigate }) {
     navigate('game', game.id)
   }
 
-  const seatLabels = ['North', 'East', 'South', 'West', 'NE', 'SE']
-
   return (
     <div className="space-y-6">
       <h1 className="font-display text-2xl font-bold text-gold-500">New Game</h1>
@@ -103,19 +104,17 @@ export default function SetupView({ navigate }) {
 
       {/* Player Names */}
       <div className="card-surface p-4">
-        <label className="block text-sm font-semibold text-gray-700 mb-3">
-          Player Names
-        </label>
+        <h2 className="text-sm font-semibold text-gray-700">Player Names</h2>
+        <p className="text-xs text-gray-500 mt-1 mb-3">Pick a returning player or type a new name.</p>
         <div className="space-y-2">
           {Array.from({ length: playerCount }, (_, i) => (
             <div key={i} className="flex items-center gap-2">
               <span className="text-xs text-gray-400 w-6 text-right font-medium">{i + 1}.</span>
-              <input
-                type="text"
-                placeholder={`Player ${i + 1}`}
-                value={playerNames[i] || ''}
-                onChange={e => handleNameChange(i, e.target.value)}
-                className="input-field"
+              <PlayerNameInput
+                label={`Player ${i + 1}`}
+                value={playerNames[i]}
+                options={matchingNames(knownNames, playerNames, i)}
+                onChange={name => handleNameChange(i, name)}
               />
             </div>
           ))}
