@@ -24,7 +24,7 @@ self.addEventListener('activate', (event) => {
   self.clients.claim();
 });
 
-// Fetch: network-first for API calls, cache-first for assets
+// Fetch fresh pages on refresh. Only static assets use cache-first loading.
 self.addEventListener('fetch', (event) => {
   const { request } = event;
 
@@ -34,7 +34,19 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Cache-first for everything else
+  // Both / and /stats serve the same app shell, including on a direct visit.
+  if (request.mode === 'navigate' && ['/', '/stats', '/stats/', '/index.html'].includes(new URL(request.url).pathname)) {
+    const page = fetch(request, { cache: 'no-cache' });
+    event.waitUntil(page.then(response => {
+      if (!response.ok || !response.headers.get('content-type')?.includes('text/html')) return;
+      const copy = response.clone();
+      return caches.open(CACHE_NAME).then(cache => cache.put('/index.html', copy));
+    }).catch(() => {}));
+    event.respondWith(page.catch(async () => (await caches.match('/index.html')) || Response.error()));
+    return;
+  }
+
+  // Cache-first for static assets
   event.respondWith(
     caches.match(request).then((cached) => {
       const networkFetch = fetch(request).then((response) => {

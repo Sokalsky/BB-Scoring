@@ -14,7 +14,7 @@
   color: #fff8e7;
   border-bottom: 1px solid #e7cb843d;
 }
-.club-header > div, .club-header button, .clubhouse h2, .club-row, .club-resume,
+.club-header > div, .club-header :is(button, a), .clubhouse h2, .club-row, .club-resume,
 .club-actions > *, .club-suits, .club-scores, .club-dialog form {
   display: flex;
   align-items: center;
@@ -29,9 +29,9 @@
 }
 .club-brand { font-size: 24px; gap: 10px; }
 .club-stats { font-size: 14px; font-weight: 600; gap: 8px; min-height: 44px; }
-.club-header button:hover { color: #ffda85; }
+.club-header :is(button, a):hover { color: #ffda85; }
 .clubhouse :is(button, a):focus-visible,
-.club-header button:focus-visible { outline: 3px solid #e79a3c; outline-offset: 2px; }
+.club-header :is(button, a):focus-visible { outline: 3px solid #e79a3c; outline-offset: 2px; }
 .club-layout {
   display: grid;
   grid-template-columns: 39fr 56fr;

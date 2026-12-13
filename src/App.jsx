@@ -8,11 +8,27 @@ import './scorekeeper.css'
 import './round.css'
 import './stats.css'
 
+function viewFromUrl() {
+  return /^\/stats\/?$/.test(window.location.pathname) ? 'stats' : 'home'
+}
+
 export default function App() {
-  const [view, setView] = useState('home')
+  const [view, setView] = useState(viewFromUrl)
   const [currentGameId, setCurrentGameId] = useState(null)
   const [games, setGames] = useState(null)
   const needsHistory = view === 'home' || view === 'setup'
+
+  useEffect(() => {
+    function restoreView() {
+      setView(viewFromUrl())
+    }
+    window.addEventListener('popstate', restoreView)
+    return () => window.removeEventListener('popstate', restoreView)
+  }, [])
+
+  useEffect(() => {
+    document.title = view === 'stats' ? 'Statistics · Bugger Bridge' : 'Bugger Bridge'
+  }, [view])
 
   // Setup can open before the homepage finishes loading the game history.
   useEffect(() => {
@@ -26,6 +42,9 @@ export default function App() {
   }, [needsHistory])
 
   const navigate = (v, gameId = null) => {
+    if (window.location.protocol !== 'file:' && (v === 'stats') !== (viewFromUrl() === 'stats')) {
+      window.history.pushState(null, '', v === 'stats' ? '/stats' : '/')
+    }
     setView(v)
     if (gameId !== null) setCurrentGameId(gameId)
     window.scrollTo(0, 0)
@@ -34,6 +53,11 @@ export default function App() {
   const home = view === 'home'
   const atTable = view === 'game'
   const stats = view === 'stats'
+  const openStats = event => {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+    event.preventDefault()
+    navigate('stats')
+  }
   const width = stats ? 'stats-width' : home || atTable ? 'club-width' : 'max-w-2xl mx-auto px-4'
   const layout = home ? 'club-layout' : atTable ? 'round-page' : stats ? 'stats-page' : 'py-6 pb-20'
   return (
@@ -44,12 +68,12 @@ export default function App() {
             <img src="/bb-spade.svg" alt="" width="29" height="29" />
             Bugger Bridge
           </button>
-          <button className="club-stats" onClick={() => navigate('stats')}>
+          <a className="club-stats" href="/stats" onClick={openStats} aria-current={stats ? 'page' : undefined}>
             <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true">
               <path d="M3 15v-5m6 5V2m6 13V6" />
             </svg>
             Statistics
-          </button>
+          </a>
         </div>
       </header>
       <main className={`${width} ${layout}`}>

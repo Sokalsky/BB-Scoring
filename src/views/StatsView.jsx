@@ -64,7 +64,16 @@ function StatsTable({ stats }) {
 
 export default function StatsView({ navigate }) {
   const [games, setGames] = useState(null)
-  const [activeTab, setActiveTab] = useState('all')
+  const [activeTab, setActiveTab] = useState(() => {
+    const saved = window.history.state?.statsTab
+    return saved === '3p' || saved === '4p' ? saved : 'all'
+  })
+
+  // Keep the table size for this history entry only. New bookmarks start on All.
+  function selectTab(statsTab) {
+    window.history.replaceState({ ...window.history.state, statsTab }, '')
+    setActiveTab(statsTab)
+  }
 
   useEffect(() => {
     loadGames().then(setGames)
@@ -99,7 +108,7 @@ export default function StatsView({ navigate }) {
       <h1>Player Statistics</h1>
       <div className="stats-filters" role="group" aria-label="Table size">
         {tabs.map(tab => (
-          <button key={tab.id} aria-pressed={activeTab === tab.id} onClick={() => setActiveTab(tab.id)}>
+          <button key={tab.id} aria-pressed={activeTab === tab.id} onClick={() => selectTab(tab.id)}>
             {tab.label}
           </button>
         ))}
