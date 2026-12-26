@@ -1,3 +1,5 @@
+import { correctBids, matchesRound } from './engine/bidCorrection.js'
+
 /**
  * Storage layer — calls the Express API when available (production),
  * falls back to localStorage for local dev without a server.
@@ -105,6 +107,30 @@ export async function saveGame(game) {
     catch (e) { console.warn('API save failed, falling back to localStorage:', e) }
   }
   localSaveGame(game)
+}
+
+export async function saveBidCorrection(game, round, bids) {
+  const { roundIndex, scores: previous } = round
+  const updated = correctBids(game, roundIndex, bids)
+  // A failed server save must never appear to succeed via a local fallback.
+  if (await shouldUseApi()) {
+    const resp = await fetch(`/api/games/${encodeURIComponent(game.id)}/rounds/${roundIndex}/bids`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ previous, bids }),
+    })
+    const result = await resp.json().catch(() => null)
+    if (!resp.ok || !result?.ok) throw new Error(result?.error || 'Could not save bids. Please try again.')
+    return updated
+  }
+  const latest = localLoadGames().find(g => g.id === game.id)
+  const current = latest?.completedRounds.find(r => r.roundIndex === roundIndex)
+  if (!current || !matchesRound(current.scores, previous)) {
+    throw new Error('This hand has changed. Refresh the page before editing.')
+  }
+  const corrected = correctBids(latest, roundIndex, bids)
+  localSaveGame(corrected)
+  return corrected
 }
 
 export async function deleteGame(gameId) {

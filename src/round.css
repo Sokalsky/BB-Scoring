@@ -167,6 +167,56 @@
 .round-back { width: 100%; }
 .round-undo { display: flex; align-items: center; gap: 7px; }
 .round-back:hover, .round-undo:hover { text-decoration: underline; }
+.edit-bids {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: #ffd47e;
+  font-size: 14px;
+  font-weight: 650;
+  min-height: 44px;
+  padding: 0 13px;
+  margin-bottom: 12px;
+  border: 1px solid #ffd47e66;
+  border-radius: 10px;
+}
+.edit-bids:hover { background: #ffd47e14; }
+.bid-saved { font-size: 13px; margin-left: 12px; }
+body:has(.bid-editor[open]) { overflow: hidden; }
+.round-page.bid-editor {
+  width: min(490px, 94vw);
+  max-height: 92dvh;
+  overflow-y: auto;
+  margin: auto;
+  padding: clamp(14px, 4vw, 25px);
+  border-radius: 20px;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 14px;
+}
+.bid-editor::backdrop { background: #001d18bf; }
+.bid-editor select {
+  width: 100%;
+  padding: 12px 9px;
+  background: #fffefa;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  font-weight: 650;
+  font-size: 16px;
+  margin-bottom: 12px;
+}
+.bid-preview { padding: 12px; background: #e5efdf; border-radius: 10px; overflow-wrap: anywhere; }
+.bid-preview > div { display: flex; flex-wrap: wrap; gap: 6px 15px; margin-top: 5px; }
+.bid-preview svg { margin-right: 4px; }
+.bid-actions { display: grid; grid-template-columns: 1fr 2fr; gap: 12px; align-items: center; }
+.bid-editor .round-error { margin-top: 10px; }
+@media (max-height: 680px) {
+  .round-page.bid-editor { padding: 12px 14px; max-height: 96dvh; }
+  .bid-editor .round-hint { margin: 4px 0 8px; }
+  .bid-editor select { margin-bottom: 6px; padding-block: 9px; }
+  .bid-editor .round-row { min-height: 56px; padding-block: 4px; }
+  .bid-editor .bid-preview { padding: 8px 10px; font-size: 13px; }
+}
 .round-points { font-weight: 700; gap: 12px; white-space: nowrap; }
 .round-points span { padding: 4px 8px; }
 .round-page .made-bid { background: #dfedde; color: #095642; font-weight: 700; border-radius: 6px; }

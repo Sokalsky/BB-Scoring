@@ -13,6 +13,7 @@ WORKDIR /app
 COPY package*.json ./
 RUN npm ci --omit=dev
 COPY server.js ./
+COPY src/engine/scoring.js src/engine/bidCorrection.js ./src/engine/
 COPY --from=build /app/dist ./dist
 EXPOSE 3000
 CMD ["node", "server.js"]

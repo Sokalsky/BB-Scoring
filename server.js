@@ -2,6 +2,8 @@ import express from 'express'
 import pg from 'pg'
 import { fileURLToPath } from 'url'
 import { dirname, join } from 'path'
+import { calculateRoundScore } from './src/engine/scoring.js'
+import { matchesRound, validateBids } from './src/engine/bidCorrection.js'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
 const app = express()
@@ -253,6 +255,47 @@ app.put('/api/games/:id', async (req, res) => {
     await client.query('ROLLBACK')
     console.error('PUT /api/games error:', err)
     res.status(500).json({ error: 'Failed to save game' })
+  } finally {
+    client.release()
+  }
+})
+
+// Update just the edited bids. A stale scorecard must never replace a newer hand.
+app.patch('/api/games/:id/rounds/:index/bids', async (req, res) => {
+  const { bids, previous } = req.body ?? {}
+  const index = Number(req.params.index)
+  if (!Number.isInteger(index) || index < 0 || index > 2147483647) return res.sendStatus(400)
+  const client = await pool.connect()
+  try {
+    await client.query('BEGIN')
+    const { rows } = await client.query(
+      `SELECT e.id, e.player_id AS "playerId", e.bid, e.tricks_won AS tricks, r.cards_in_round
+       FROM games g JOIN rounds r ON r.game_id = g.id
+       JOIN round_entries e ON e.round_id = r.id
+       WHERE g.id = $1 AND g.status = 'complete' AND r.round_index = $2
+       FOR UPDATE OF g, e`, [req.params.id, index]
+    )
+    if (!rows.length || !matchesRound(rows, previous)) {
+      await client.query('ROLLBACK')
+      return res.status(409).json({ error: 'This hand has changed. Refresh the page before editing.' })
+    }
+    const error = validateBids(bids, rows, rows[0].cards_in_round)
+    if (error) {
+      await client.query('ROLLBACK')
+      return res.status(400).json({ error })
+    }
+    for (const entry of rows) {
+      const { bid } = bids.find(b => b.playerId === entry.playerId)
+      if (bid === entry.bid) continue
+      await client.query('UPDATE round_entries SET bid=$1, round_score=$2 WHERE id=$3',
+        [bid, calculateRoundScore(bid, entry.tricks), entry.id])
+    }
+    await client.query('COMMIT')
+    res.json({ ok: true })
+  } catch (err) {
+    await client.query('ROLLBACK')
+    console.error('Bid correction failed:', err)
+    res.status(500).json({ error: 'Could not save the bids. Please try again.' })
   } finally {
     client.release()
   }

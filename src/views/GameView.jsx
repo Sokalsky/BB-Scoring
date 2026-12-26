@@ -9,39 +9,10 @@ import {
   getCumulativeScores,
   getWinners,
 } from '../engine/scoring'
+import EditBids from '../components/EditBids'
+import NumberInput from '../components/NumberInput'
 import LiveScoresheet from '../components/LiveScoresheet'
 import RoundHeader, { Crown } from '../components/RoundHeader'
-
-function NumberInput({ label, value, onChange, max, forbidden }) {
-  const number = Number(value)
-  const invalid = value === '' || number === forbidden || number > max
-  const step = delta => {
-    const next = number + delta
-    return next === forbidden ? next + delta : next
-  }
-
-  return (
-    <div className="round-entry">
-      <button aria-label={`Decrease ${label}`} disabled={step(-1) < 0}
-        onClick={() => onChange(step(-1))}>−</button>
-      <input aria-label={label} inputMode="numeric" value={value} aria-invalid={invalid}
-        onFocus={e => e.target.select()}
-        onChange={e => {
-          const raw = e.target.value
-          if (/^\d{0,2}$/.test(raw)) onChange(raw === '' ? '' : Number(raw))
-        }}
-        onKeyDown={e => {
-          if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return
-          e.preventDefault()
-          const next = step(e.key === 'ArrowUp' ? 1 : -1)
-          if (next >= 0 && next <= max) onChange(next)
-        }}
-      />
-      <button aria-label={`Increase ${label}`} disabled={step(1) > max}
-        onClick={() => onChange(step(1))}>+</button>
-    </div>
-  )
-}
 
 function Submit({ children, onClick, disabled }) {
   return (
@@ -451,6 +422,8 @@ export default function GameView({ gameId, navigate }) {
         </section>
 
         <div className="round-history">
+          {finalRound && <EditBids game={game} disabled={saving}
+            onSaved={updated => { setGame(updated); setRoundResult(null) }} />}
           <LiveScoresheet players={players} completedRounds={completedRounds}
             totalRounds={totalRounds} totals={cumulativeScores} />
           {completedRounds.length > 0 && (bidding || result) && (

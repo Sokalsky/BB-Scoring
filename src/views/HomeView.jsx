@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from 'react'
 import { deleteGame } from '../storage'
 import { getCumulativeScores } from '../engine/scoring'
 import Scoreboard from '../components/Scoreboard'
+import EditBids from '../components/EditBids'
 import emblem from '../assets/scorekeeper.svg'
 
 const onlineUrl = import.meta.env.VITE_BB_ONLINE_URL
@@ -83,7 +84,7 @@ function GameOptions({ game, onRemove }) {
   )
 }
 
-function CompletedGame({ game, expanded, onToggle, onRemove }) {
+function CompletedGame({ game, expanded, onToggle, onRemove, onSaved }) {
   const scores = getCumulativeScores(game.completedRounds, game.players)
   const ranked = [...game.players].sort((a, b) => scores[b.id] - scores[a.id])
   return (
@@ -111,6 +112,7 @@ function CompletedGame({ game, expanded, onToggle, onRemove }) {
       </div>
       {expanded && (
         <div className="pb-4">
+          {game.completedRounds.length > 0 && <EditBids game={game} onSaved={onSaved} />}
           <Scoreboard players={game.players} completedRounds={game.completedRounds}
             currentRoundIndex={game.roundSequence.length} totalRounds={game.roundSequence.length} />
         </div>
@@ -165,6 +167,7 @@ export default function HomeView({ navigate, games, setGames }) {
             {!completed.length && <p>Your game history will appear here.</p>}
             {completed.map(game => (
               <CompletedGame key={game.id} game={game} expanded={expandedGameId === game.id}
+                onSaved={updated => setGames(prev => prev.map(g => g.id === updated.id ? updated : g))}
                 onToggle={() => setExpandedGameId(expandedGameId === game.id ? null : game.id)}
                 onRemove={handleRemove} />
             ))}
