@@ -1,4 +1,4 @@
-import { correctBids, matchesRound } from './engine/bidCorrection.js'
+import { correctRound, matchesRound } from './engine/roundCorrection.js'
 
 /**
  * Storage layer — calls the Express API when available (production),
@@ -109,18 +109,18 @@ export async function saveGame(game) {
   localSaveGame(game)
 }
 
-export async function saveBidCorrection(game, round, bids) {
+export async function saveRoundCorrection(game, round, kind, entries) {
   const { roundIndex, scores: previous } = round
-  const updated = correctBids(game, roundIndex, bids)
+  const updated = correctRound(game, roundIndex, kind, entries)
   // A failed server save must never appear to succeed via a local fallback.
   if (await shouldUseApi()) {
-    const resp = await fetch(`/api/games/${encodeURIComponent(game.id)}/rounds/${roundIndex}/bids`, {
+    const resp = await fetch(`/api/games/${encodeURIComponent(game.id)}/rounds/${roundIndex}/${kind}`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ previous, bids }),
+      body: JSON.stringify({ previous, [kind]: entries }),
     })
     const result = await resp.json().catch(() => null)
-    if (!resp.ok || !result?.ok) throw new Error(result?.error || 'Could not save bids. Please try again.')
+    if (!resp.ok || !result?.ok) throw new Error(result?.error || 'Could not save the correction. Please try again.')
     return updated
   }
   const latest = localLoadGames().find(g => g.id === game.id)
@@ -128,7 +128,7 @@ export async function saveBidCorrection(game, round, bids) {
   if (!current || !matchesRound(current.scores, previous)) {
     throw new Error('This hand has changed. Refresh the page before editing.')
   }
-  const corrected = correctBids(latest, roundIndex, bids)
+  const corrected = correctRound(latest, roundIndex, kind, entries)
   localSaveGame(corrected)
   return corrected
 }

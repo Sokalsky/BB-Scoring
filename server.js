@@ -3,7 +3,7 @@ import pg from 'pg'
 import { fileURLToPath } from 'url'
 import { dirname, join } from 'path'
 import { calculateRoundScore } from './src/engine/scoring.js'
-import { matchesRound, validateBids } from './src/engine/bidCorrection.js'
+import { matchesRound, validateCorrection } from './src/engine/roundCorrection.js'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
 const app = express()
@@ -260,9 +260,11 @@ app.put('/api/games/:id', async (req, res) => {
   }
 })
 
-// Update just the edited bids. A stale scorecard must never replace a newer hand.
-app.patch('/api/games/:id/rounds/:index/bids', async (req, res) => {
-  const { bids, previous } = req.body ?? {}
+// Only change the requested field, keeping the other count from the locked hand.
+app.patch('/api/games/:id/rounds/:index/:kind', async (req, res) => {
+  const { kind } = req.params
+  if (kind !== 'bids' && kind !== 'tricks') return res.sendStatus(404)
+  const { previous, [kind]: entries } = req.body ?? {}
   const index = Number(req.params.index)
   if (!Number.isInteger(index) || index < 0 || index > 2147483647) return res.sendStatus(400)
   const client = await pool.connect()
@@ -279,23 +281,27 @@ app.patch('/api/games/:id/rounds/:index/bids', async (req, res) => {
       await client.query('ROLLBACK')
       return res.status(409).json({ error: 'This hand has changed. Refresh the page before editing.' })
     }
-    const error = validateBids(bids, rows, rows[0].cards_in_round)
+    const error = validateCorrection(kind, entries, rows, rows[0].cards_in_round)
     if (error) {
       await client.query('ROLLBACK')
       return res.status(400).json({ error })
     }
+    const field = kind === 'bids' ? 'bid' : 'tricks'
+    const update = kind === 'bids'
+      ? 'UPDATE round_entries SET bid=$1, round_score=$2 WHERE id=$3'
+      : 'UPDATE round_entries SET tricks_won=$1, round_score=$2 WHERE id=$3'
     for (const entry of rows) {
-      const { bid } = bids.find(b => b.playerId === entry.playerId)
-      if (bid === entry.bid) continue
-      await client.query('UPDATE round_entries SET bid=$1, round_score=$2 WHERE id=$3',
-        [bid, calculateRoundScore(bid, entry.tricks), entry.id])
+      const value = entries.find(e => e.playerId === entry.playerId)[field]
+      if (value === entry[field]) continue
+      const { bid, tricks } = { ...entry, [field]: value }
+      await client.query(update, [value, calculateRoundScore(bid, tricks), entry.id])
     }
     await client.query('COMMIT')
     res.json({ ok: true })
   } catch (err) {
     await client.query('ROLLBACK')
-    console.error('Bid correction failed:', err)
-    res.status(500).json({ error: 'Could not save the bids. Please try again.' })
+    console.error('Round correction failed:', err)
+    res.status(500).json({ error: 'Could not save the correction. Please try again.' })
   } finally {
     client.release()
   }

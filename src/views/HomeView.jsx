@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from 'react'
 import { deleteGame } from '../storage'
 import { getCumulativeScores } from '../engine/scoring'
 import Scoreboard from '../components/Scoreboard'
-import EditBids from '../components/EditBids'
+import EditRound from '../components/EditRound'
 import emblem from '../assets/scorekeeper.svg'
 
 const onlineUrl = import.meta.env.VITE_BB_ONLINE_URL
@@ -112,7 +112,7 @@ function CompletedGame({ game, expanded, onToggle, onRemove, onSaved }) {
       </div>
       {expanded && (
         <div className="pb-4">
-          {game.completedRounds.length > 0 && <EditBids game={game} onSaved={onSaved} />}
+          {game.completedRounds.length > 0 && <EditRound game={game} onSaved={onSaved} />}
           <Scoreboard players={game.players} completedRounds={game.completedRounds}
             currentRoundIndex={game.roundSequence.length} totalRounds={game.roundSequence.length} />
         </div>

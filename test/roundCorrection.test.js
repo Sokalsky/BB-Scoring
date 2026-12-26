@@ -1,8 +1,11 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { correctBids, matchesRound, validateBids } from '../src/engine/bidCorrection.js'
+import { correctRound, matchesRound, validateCorrection } from '../src/engine/roundCorrection.js'
 import { calculateRoundScore, getWinners, computePlayerStats } from '../src/engine/scoring.js'
 import { computeRecords } from '../src/engine/records.js'
+
+const correctBids = (game, index, bids) => correctRound(game, index, 'bids', bids)
+const validateBids = (bids, scores, cards) => validateCorrection('bids', bids, scores, cards)
 
 function finishedGame() {
   const players = ['Ana', 'Bo', 'Cam'].map(name => ({ id: name, name }))
@@ -73,4 +76,36 @@ test('stale hand detection compares bids and tricks by player, independent of ro
   for (const field of ['bid', 'tricks', 'playerId']) {
     assert.ok(!matchesRound(scores, [{ ...scores[0], [field]: 9 }, ...scores.slice(1)]))
   }
+})
+
+test('correcting tricks changes bonuses, the winner and stats without affecting bids', () => {
+  const game = finishedGame()
+  const last = game.completedRounds[1]
+  const tricks = last.tricks.map((t, i) => ({ ...t, tricks: [1, 2, 0][i] })).reverse()
+  const updated = correctRound(game, 1, 'tricks', tricks)
+  const result = updated.completedRounds[1]
+  assert.deepEqual(result.bids, last.bids)
+  assert.deepEqual(result.tricks, tricks)
+  assert.deepEqual(result.scores.map(s => s.bid), [2, 1, 1])
+  assert.deepEqual(result.scores.map(s => s.roundScore), [1, 2, 0])
+  assert.deepEqual(result.scores.map(s => s.cumulative), [3, 3, 10])
+  assert.equal(getWinners(updated)[0].name, 'Cam')
+  assert.equal(computeRecords([updated]).mostTricks[0].value, 3)
+  assert.equal(computePlayerStats([updated]).find(p => p.name === 'Ana').avgTricks, '3.0')
+  assert.equal(updated.status, 'complete')
+  assert.equal(updated.completedAt, game.completedAt)
+  assert.deepEqual(game, finishedGame())
+})
+
+test('tricks must be whole, in range and add up to the hand, independent of the dealer bid rule', () => {
+  const game = finishedGame()
+  const { tricks } = game.completedRounds[0]
+  for (const count of [-1, 0, 1, 3, 4, 0.5, null, '']) {
+    assert.throws(() => correctRound(game, 0, 'tricks', [{ ...tricks[0], tricks: count }, ...tricks.slice(1)]))
+  }
+  assert.throws(() => correctRound(game, 0, 'tricks', tricks.slice(1)))
+  assert.throws(() => correctRound(game, 0, 'tricks', [tricks[0], tricks[1], tricks[1]]))
+  const earlier = correctRound(game, 0, 'tricks', tricks.map((e, i) => ({ ...e, tricks: [1, 0, 2][i] })))
+  assert.deepEqual(earlier.completedRounds[1].scores.map(s => s.cumulative), [23, 21, 2])
+  assert.deepEqual(earlier.completedRounds[1].tricks, game.completedRounds[1].tricks)
 })

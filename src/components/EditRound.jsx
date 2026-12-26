@@ -1,34 +1,38 @@
 import { useEffect, useRef, useState } from 'react'
-import { correctBids, validateBids } from '../engine/bidCorrection'
+import { correctRound, validateCorrection } from '../engine/roundCorrection'
 import { getCumulativeScores, getForbiddenDealerBid } from '../engine/scoring'
-import { saveBidCorrection } from '../storage'
+import { saveRoundCorrection } from '../storage'
 import NumberInput from './NumberInput'
 import { Crown } from './RoundHeader'
 
-function BidEditor({ game, onSaved, onClose }) {
+const labels = { bids: 'Edit bids', tricks: 'Edit tricks won' }
+
+function RoundEditor({ game, kind, onSaved, onClose }) {
+  const bidding = kind === 'bids'
+  const field = bidding ? 'bid' : 'tricks'
   const dialog = useRef(null)
   const { players, completedRounds } = game
   const [round, setRound] = useState(completedRounds.at(-1))
-  const [bids, setBids] = useState(round.bids)
+  const [entries, setEntries] = useState(round[kind])
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
-  const changed = bids.some(b => b.bid !== round.bids.find(old => old.playerId === b.playerId)?.bid)
-  const validation = validateBids(bids, round.scores, round.cardsInRound)
-  const preview = validation ? game : correctBids(game, round.roundIndex, bids)
+  const changed = entries.some(e => e[field] !== round[kind].find(old => old.playerId === e.playerId)?.[field])
+  const validation = validateCorrection(kind, entries, round.scores, round.cardsInRound)
+  const preview = validation || !changed ? game : correctRound(game, round.roundIndex, kind, entries)
   const before = getCumulativeScores(completedRounds, players)
   const after = getCumulativeScores(preview.completedRounds, players)
   const high = Math.max(...Object.values(after))
   const dealer = players[round.dealerIndex]
-  const others = bids.filter(b => b.playerId !== dealer.id).map(b => b.bid)
-  const forbidden = others.every(Number.isInteger) ? getForbiddenDealerBid(others, round.cardsInRound) : null
+  const others = entries.filter(e => e.playerId !== dealer.id).map(e => e.bid)
+  const forbidden = bidding && others.every(Number.isInteger) ? getForbiddenDealerBid(others, round.cardsInRound) : null
 
   useEffect(() => { dialog.current.showModal() }, [])
 
   function chooseRound(index) {
-    if (changed && !confirm('Discard the unsaved bids for this round?')) return
+    if (changed && !confirm('Discard the unsaved changes for this round?')) return
     const next = completedRounds[index]
     setRound(next)
-    setBids(next.bids)
+    setEntries(next[kind])
     setError('')
   }
 
@@ -37,7 +41,7 @@ function BidEditor({ game, onSaved, onClose }) {
     setSaving(true)
     setError('')
     try {
-      const updated = await saveBidCorrection(game, round, bids)
+      const updated = await saveRoundCorrection(game, round, kind, entries)
       onSaved(updated)
       dialog.current.close()
     } catch (err) {
@@ -49,10 +53,10 @@ function BidEditor({ game, onSaved, onClose }) {
   return (
     <dialog ref={dialog} className="round-page bid-editor" aria-labelledby="edit-title"
       onCancel={e => { if (saving) e.preventDefault() }} onClose={onClose}>
-      <h2 id="edit-title">Edit bids</h2>
+      <h2 id="edit-title">{labels[kind]}</h2>
       <p className="round-hint">{new Date(game.createdAt).toLocaleDateString(undefined, {
         month: 'short', day: 'numeric', year: 'numeric',
-      })} · Tricks won stay the same.</p>
+      })} · {bidding ? 'Tricks won stay the same.' : 'Bids stay the same.'}</p>
       <fieldset disabled={saving}>
         <select aria-label="Round" value={completedRounds.indexOf(round)}
           onChange={e => chooseRound(Number(e.target.value))}>
@@ -64,17 +68,17 @@ function BidEditor({ game, onSaved, onClose }) {
         </select>
         {players.map(({ id, name }) => {
           const original = round.scores.find(s => s.playerId === id)
-          const value = bids.find(b => b.playerId === id)?.bid ?? ''
+          const value = entries.find(e => e.playerId === id)?.[field] ?? ''
           return (
             <div key={id} className="round-row">
               <div className="min-w-0">
                 <div className="round-name">{name}{id === dealer.id && <small>Dealer</small>}</div>
                 <p className="round-sub">Bid {original.bid} · Won {original.tricks}</p>
               </div>
-              <NumberInput label={`${name} bid`} value={value} max={round.cardsInRound}
+              <NumberInput label={`${name} ${field}`} value={value} max={round.cardsInRound}
                 forbidden={id === dealer.id ? forbidden : null}
-                onChange={bid => {
-                  setBids(bids.map(b => b.playerId === id ? { ...b, bid } : b))
+                onChange={count => {
+                  setEntries(entries.map(e => e.playerId === id ? { ...e, [field]: count } : e))
                   setError('')
                 }} />
             </div>
@@ -98,29 +102,31 @@ function BidEditor({ game, onSaved, onClose }) {
       <div className="bid-actions">
         <button className="round-back" disabled={saving} onClick={() => dialog.current.close()}>Cancel</button>
         <button className="round-submit" disabled={saving || !changed || !!validation} onClick={save}>
-          {saving ? 'Saving…' : 'Save bids'}
+          {saving ? 'Saving…' : `Save ${kind}`}
         </button>
       </div>
     </dialog>
   )
 }
 
-export default function EditBids({ game, onSaved, disabled }) {
-  const [open, setOpen] = useState(false)
-  const [saved, setSaved] = useState(false)
+export default function EditRound({ game, onSaved, disabled }) {
+  const [kind, setKind] = useState(null)
+  const [saved, setSaved] = useState('')
   return (
-    <>
-      <button className="edit-bids" aria-haspopup="dialog" disabled={disabled}
-        onClick={() => { setSaved(false); setOpen(true) }}>
-        <svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor"
-          strokeWidth="1.7" strokeLinejoin="round" aria-hidden="true">
-          <path d="M3 13 14 2l4 4L7 17l-5 1zM11 5l4 4" />
-        </svg>
-        Edit bids
-      </button>
-      {saved && <span role="status" className="bid-saved">Bids saved</span>}
-      {open && <BidEditor game={game} onClose={() => setOpen(false)}
-        onSaved={updated => { setSaved(true); onSaved(updated) }} />}
-    </>
+    <div className="round-corrections">
+      {Object.entries(labels).map(([key, label]) => (
+        <button key={key} className="edit-bids" aria-haspopup="dialog" disabled={disabled}
+          onClick={() => { setSaved(''); setKind(key) }}>
+          <svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor"
+            strokeWidth="1.7" strokeLinejoin="round" aria-hidden="true">
+            <path d="M3 13 14 2l4 4L7 17l-5 1zM11 5l4 4" />
+          </svg>
+          {label}
+        </button>
+      ))}
+      {saved && <span role="status" className="bid-saved">{saved}</span>}
+      {kind && <RoundEditor game={game} kind={kind} onClose={() => setKind(null)}
+        onSaved={updated => { setSaved(kind === 'bids' ? 'Bids saved' : 'Tricks saved'); onSaved(updated) }} />}
+    </div>
   )
 }

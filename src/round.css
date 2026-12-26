@@ -167,6 +167,7 @@
 .round-back { width: 100%; }
 .round-undo { display: flex; align-items: center; gap: 7px; }
 .round-back:hover, .round-undo:hover { text-decoration: underline; }
+.round-corrections { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
 .edit-bids {
   display: inline-flex;
   align-items: center;
@@ -176,11 +177,13 @@
   font-weight: 650;
   min-height: 44px;
   padding: 0 13px;
-  margin-bottom: 12px;
   border: 1px solid #ffd47e66;
   border-radius: 10px;
 }
 .edit-bids:hover { background: #ffd47e14; }
+@media (max-width: 360px) {
+  .edit-bids { padding-inline: 9px; font-size: 13px; }
+}
 .bid-saved { font-size: 13px; margin-left: 12px; }
 body:has(.bid-editor[open]) { overflow: hidden; }
 .round-page.bid-editor {

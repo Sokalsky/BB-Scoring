@@ -9,7 +9,7 @@ import {
   getCumulativeScores,
   getWinners,
 } from '../engine/scoring'
-import EditBids from '../components/EditBids'
+import EditRound from '../components/EditRound'
 import NumberInput from '../components/NumberInput'
 import LiveScoresheet from '../components/LiveScoresheet'
 import RoundHeader, { Crown } from '../components/RoundHeader'
@@ -422,7 +422,7 @@ export default function GameView({ gameId, navigate }) {
         </section>
 
         <div className="round-history">
-          {finalRound && <EditBids game={game} disabled={saving}
+          {finalRound && <EditRound game={game} disabled={saving}
             onSaved={updated => { setGame(updated); setRoundResult(null) }} />}
           <LiveScoresheet players={players} completedRounds={completedRounds}
             totalRounds={totalRounds} totals={cumulativeScores} />
