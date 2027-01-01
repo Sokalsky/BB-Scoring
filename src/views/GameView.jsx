@@ -92,9 +92,7 @@ export default function GameView({ gameId, navigate }) {
         found.currentRoundBids.forEach(b => { init[b.playerId] = String(b.bid) })
         setBidInputs(init)
       } else {
-        const init = {}
-        found.players.forEach(p => { init[p.id] = '0' })
-        setTricksInputs(init)
+        setTricksInputs({})
       }
     })
   }, [gameId])
@@ -126,7 +124,10 @@ export default function GameView({ gameId, navigate }) {
           latest.currentRoundIndex !== current.currentRoundIndex ||
           latest.phase !== current.phase ||
           latest.completedRounds.length !== current.completedRounds.length ||
-          latest.status !== current.status
+          latest.status !== current.status ||
+          (latest.phase === 'tricks' && latest.currentRoundBids.some(b =>
+            current.currentRoundBids.find(old => old.playerId === b.playerId)?.bid !== b.bid
+          ))
 
         if (changed) {
           setGame(latest)
@@ -136,9 +137,7 @@ export default function GameView({ gameId, navigate }) {
             latest.currentRoundBids.forEach(b => { init[b.playerId] = String(b.bid) })
             setBidInputs(init)
           } else {
-            const init = {}
-            latest.players.forEach(p => { init[p.id] = '0' })
-            setTricksInputs(init)
+            setTricksInputs({})
           }
           setError('')
         }
@@ -214,7 +213,7 @@ export default function GameView({ gameId, navigate }) {
     }
 
     const updatedGame = { ...game, phase: 'tricks', currentRoundBids: bids }
-    setTricksInputs(Object.fromEntries(players.map(p => [p.id, '0'])))
+    setTricksInputs({})
     await persist(updatedGame)
   }
 
@@ -224,10 +223,9 @@ export default function GameView({ gameId, navigate }) {
     setError('')
   }
 
-  const tricksTotal = players.reduce((sum, p) => {
-    const v = parseInt(tricksInputs[p.id])
-    return sum + (isNaN(v) ? 0 : v)
-  }, 0)
+  // An untouched bid is only a reminder. An entered zero is a real result.
+  const recorded = players.filter(p => tricksInputs[p.id])
+  const tricksTotal = recorded.reduce((sum, p) => sum + Number(tricksInputs[p.id]), 0)
 
   const submitTricks = async () => {
     const tricks = players.map(p => ({ playerId: p.id, tricks: parseInt(tricksInputs[p.id]) }))
@@ -343,7 +341,9 @@ export default function GameView({ gameId, navigate }) {
   const inputs = bidding ? bidInputs : tricksInputs
   const forbidden = bidding ? getDealerForbidden() : null
   const invalidDealer = forbidden !== null && parseInt(bidInputs[dealer.id]) === forbidden
-  const invalidCount = players.some(p => !/^\d+$/.test(inputs[p.id] ?? '') || Number(inputs[p.id]) > cardsInRound)
+  const invalidCount = (bidding ? players : recorded).some(p =>
+    !/^\d+$/.test(inputs[p.id] ?? '') || Number(inputs[p.id]) > cardsInRound)
+  const tricksComplete = recorded.length === players.length && tricksTotal === cardsInRound
   const totalBid = bidding
     ? players.reduce((sum, p) => sum + Number(bidInputs[p.id] || 0), 0)
     : (shown?.bids ?? game.currentRoundBids).reduce((sum, entry) => sum + entry.bid, 0)
@@ -380,9 +380,12 @@ export default function GameView({ gameId, navigate }) {
               </div>
               {bidding ? (
                 <p className="round-hint">{players[biddingOrder[0]].name} bids first. {dealer.name} bids last.</p>
+              ) : !recorded.length ? (
+                <p className="round-hint">Gold numbers show the bids. Tap to confirm or use − and + to adjust.</p>
               ) : (
                 <p className="round-hint round-tricks" aria-live="polite">
-                  Tricks recorded <strong>{tricksTotal} / {cardsInRound}</strong>
+                  {tricksTotal === cardsInRound && !tricksComplete ? 'Enter 0 for remaining players' : 'Tricks recorded'}
+                  <strong>{tricksTotal} / {cardsInRound}</strong>
                 </p>
               )}
               {biddingOrder.map(i => {
@@ -399,13 +402,14 @@ export default function GameView({ gameId, navigate }) {
                       </div>
                       <p className="round-sub">
                         {cumulativeScores[id]} pts
-                        {!bidding && ` · Bid ${bid}`}
+                        {!bidding && tricksInputs[id] && ` · Bid ${bid}`}
                         {bidding && isDealer && forbidden !== null && (
                           <span className="round-rule"><span> · </span>Cannot bid {forbidden}</span>
                         )}
                       </p>
                     </div>
                     <NumberInput label={`${name} ${bidding ? 'bid' : 'tricks'}`}
+                      bidHint={bidding ? undefined : bid}
                       value={inputs[id] ?? ''} max={cardsInRound} forbidden={isDealer ? forbidden : null}
                       onChange={v => bidding ? handleBidChange(id, v) : handleTricksChange(id, v)} />
                   </div>
@@ -413,7 +417,7 @@ export default function GameView({ gameId, navigate }) {
               })}
               {message && <p role="alert" className="round-error">{message}</p>}
               <Submit onClick={bidding ? submitBids : submitTricks}
-                disabled={saving || invalidCount || invalidDealer || (!bidding && tricksTotal !== cardsInRound)}>
+                disabled={saving || invalidCount || invalidDealer || (!bidding && !tricksComplete)}>
                 {bidding ? 'Submit Bids' : 'Submit Round'}
               </Submit>
               {!bidding && <button className="round-back" disabled={saving} onClick={goBackToBidding}>← Edit bids</button>}
